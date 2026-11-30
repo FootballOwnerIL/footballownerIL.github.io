@@ -35,6 +35,11 @@ function validateLog(L){
 /* screen actions that only talk to the cloud/UI and never touch the career: they may not exist on the replayed screen */
 /* עולה בכל שינוי בלוגיקת האימות: ריצות במצב review נבדקות מחדש אוטומטית כשהמספר הזה משתנה */
 export const VERIFIER_REV=7;
+/* r8 (בלי שינוי ב-REV): תקציבי זמן, כדי שקריירה אחת לא תחסום את התור ושה-workflow לא ייהרג ב-30 דקות. ריצה ב-review מעל STALE_DAYS נסגרת אוטומטית */
+export const RUN_BUDGET_MS=8*60*1000;   /* כל הניסיונות לריצה אחת */
+export const DFS_BUDGET_MS=5*60*1000;   /* ניסיונות "שחזור redraw" בתוך ניסיון אחד */
+export const SWEEP_MS=15*60*1000;       /* אחרי כמה זמן בסבב לא מתחילים ריצות חדשות */
+export const STALE_DAYS=3;
 const CLOUD_UI=/^(duelOpen|duelJoin|duelCreate|duelShare|duelLoad|dayOpen|dayStart|lbOpen|lbLoad|lbSaveName|chClose|toTitle|help)\(|^window\._du\./;
 async function replayMain(){
   const {JSDOM,VirtualConsole}=await import('jsdom');
@@ -105,6 +110,7 @@ function out(o){process.stdout.write(JSON.stringify(o));process.exit(0)}
    exists and every state fingerprint matches, so it can never turn a wrong career into a verified one. */
 const INJ_TAU=[10,3000,6000,9500];
 export function replayInChild(payload){
+  const tStart=Date.now();
   const first=replayOnce(payload);
   if(first.ok||!first.failK)return first;
   const starts=[];{let kk=0;payload.log.l.forEach((e)=>{if(e[0]==='R')return;kk++;if(/^startMG\(/.test(String(payload.log.d[e[2]])))starts.push(kk)})}
@@ -114,6 +120,7 @@ export function replayInChild(payload){
     const cand=starts.filter(p=>p<=fail.failK&&!used.has(p)).reverse().slice(0,3);
     for(const p of cand)for(const t of INJ_TAU){
       if(budget--<=0)return null;
+      if(Date.now()-tStart>DFS_BUDGET_MS)return null; /* r8: לא נתקעים על קריירה אחת */
       const ni=[...inj,[p,t]].sort((a,b)=>a[0]-b[0]);
       const res=replayOnce({...payload,inj:ni});
       if(res.ok)return {...res,warn:((res.warn||'')+' | recovered unlogged redraw at '+ni.map(x=>x.join('@')).join(',')).trim()};
@@ -170,7 +177,8 @@ export function softClaim(L){
   if(!Number.isInteger(seasons)||seasons<1||seasons>60)return null;
   if(!Number.isInteger(titles)||titles<0||titles>seasons*6)return null;
   const cid=Number(c.cid);if(!Number.isFinite(cid))return null;
-  return {career_id:cid,club:String(c.club||'?').slice(0,40),score:Math.round(score),cid:String(c.cl||'').slice(0,40),hof:null,trk:L.tr|0,seasons,titles,fate:c.fate?String(c.fate).slice(0,20):null};
+  const eu=Number.isInteger(c.eu)&&c.eu>=0&&c.eu<=seasons?c.eu:0; /* r9: תארים אירופיים, להצגה בלבד */
+  return {career_id:cid,eu,club:String(c.club||'?').slice(0,40),score:Math.round(score),cid:String(c.cl||'').slice(0,40),hof:null,trk:L.tr|0,seasons,titles,fate:c.fate?String(c.fate).slice(0,20):null};
 }
 export async function verifyRun(run,deps){
   const rows=run.run_logs;const lr=Array.isArray(rows)?rows[0]:rows;
@@ -183,8 +191,10 @@ export async function verifyRun(run,deps){
   if(!html)return soft('game version '+ver+' not in history')||{status:'retry',note:'game version '+ver+' not found in history yet'};
   const tp=timingProblem(run,lr);if(tp)return soft(tp)||{status:'review',note:tp};
   const cands=deps.htmls?(deps.htmls(ver)||[]):[];if(!cands.length||cands[0]!==html)cands.unshift(html);
-  let res=null,tried=0;
-  for(const h of cands){tried++;res=deps.replay({html:h,seed:run.seed,runId:run.id,log:lr.log,kind,code:run.duel_code||null});if(res.ok)break}
+  let res=null,tried=0;const T0=Date.now();
+  for(const h of cands){
+    if(tried>0&&Date.now()-T0>RUN_BUDGET_MS)break; /* r8: תקציב זמן לריצה אחת */
+    tried++;res=deps.replay({html:h,seed:run.seed,runId:run.id,log:lr.log,kind,code:run.duel_code||null});if(res.ok)break}
   if(res.ok&&tried>1)res.warn=((res.warn||'')+' | replayed with older build #'+tried+' of this version').trim();
   if(!res.ok){
     /* פסילה רק על הוכחה חזקה. כל כשל טכני של השחזור (פעולה חסרה, לא הגיע לסוף, קריסה) הוא 'review' ולא פסילה: הקריירה נשמרת ונבדקת שוב */
@@ -194,6 +204,7 @@ export async function verifyRun(run,deps){
     if(!strong){const sv=soft('replay failed ('+e.slice(0,140)+')');if(sv)return sv}
     return {status:strong?'rejected':'review',note:e.slice(0,900)};
   }
+  try{const sc0=softClaim(lr.log);if(sc0&&res.row)res.row.eu=sc0.eu}catch(e){}
   const hof=res.row&&res.row.hof;const hs=hof?JSON.stringify(hof):null;
   return {status:'verified',kind,summary:hs&&hs.length<6000?hof:null,row:res.row,name:lr.display_name,note:'score '+res.row.score+', actions '+res.actions+(res.warn?' | '+res.warn:'')};
 }
@@ -206,6 +217,8 @@ function rest(base,key){
   };
 }
 const REVQ='verify_note.is.null,verify_note.not.like.r'+VERIFIER_REV+':*';
+/* r8: ריצה שנשארה ב-review יותר מ-STALE_DAYS ימים לא תיתקע לנצח (והבאנר "בבדיקה" נעלם). אי אפשר לאמת אותה, והציון לא נשלח מהלקוח */
+const staleIso=()=>new Date(Date.now()-STALE_DAYS*864e5).toISOString();
 async function main(){
   const base=process.env.SUPABASE_URL,key=process.env.SUPABASE_SERVICE_KEY;
   if(!base||!key){console.log('missing SUPABASE_URL / SUPABASE_SERVICE_KEY');process.exit(1)}
@@ -213,17 +226,22 @@ async function main(){
   if(process.argv[2]==='--count'){
     const rows=await api('runs?status=eq.pending&select=id&limit=1',{headers:{Prefer:''}});
     const rv=await api('runs?status=eq.review&or=('+REVQ+')&select=id&limit=1',{headers:{Prefer:''}});
-    const n=(rows&&rows.length)||(rv&&rv.length)?1:0;
+    const st=await api('runs?status=eq.review&created_at=lt.'+encodeURIComponent(staleIso())+'&select=id&limit=1',{headers:{Prefer:''}});
+    const n=(rows&&rows.length)||(rv&&rv.length)||(st&&st.length)?1:0;
     if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'pending='+n+'\n');
     console.log('pending:',n);return;
   }
   const SEL='select=id,user_id,seed,game_ver,kind,duel_id,started_at,created_at,run_logs(log,display_name,submitted_at)';
   if(process.argv[2]==='--rescore')return rescore(api,SEL,process.argv.includes('--dry'));
+  const TSTART=Date.now();
+  /* סוגרים קודם ריצות שתקועות ב-review מעל STALE_DAYS ימים */
+  try{await api('runs?status=eq.review&created_at=lt.'+encodeURIComponent(staleIso()),{method:'PATCH',body:JSON.stringify({status:'rejected',verify_note:'r'+VERIFIER_REV+': closed automatically: could not be replayed (old build) and no client score, after '+STALE_DAYS+' days',verified_at:new Date().toISOString()})});console.log('closed stale review runs')}catch(e){console.log('stale sweep failed:',String(e.message).slice(0,100))}
   const runs=await api('runs?status=eq.pending&'+SEL+'&order=created_at.asc&limit=15',{headers:{Prefer:''}});
   /* ריצות שנשארו ב-review מהגרסה הקודמת של האימות: בדיקה מחדש (עד 6 בכל סבב) */
   try{const rv=await api('runs?status=eq.review&or=('+REVQ+')&'+SEL+'&order=created_at.asc&limit=6',{headers:{Prefer:''}});for(const x of rv||[])runs.push(x)}catch(e){}
   console.log('pending runs:',runs.length);
   for(const run of runs){
+    if(Date.now()-TSTART>SWEEP_MS){console.log('time budget reached, the rest wait for the next round');break}
     const t0=Date.now();let v;
     if(run.kind==='duel'&&run.duel_id){try{const d=await api('duels?id=eq.'+run.duel_id+'&select=code',{headers:{Prefer:''}});run.duel_code=d&&d[0]&&d[0].code}catch(e){}}
     try{v=await verifyRun(run,{html:gameHtmlFor,htmls:gameHtmlsFor,replay:replayInChild})}catch(e){v={status:'retry',note:'error '+String(e.message).slice(0,100)}}
@@ -234,7 +252,10 @@ async function main(){
     try{
       if(v.status==='verified'&&['free','daily','duel'].includes(v.kind)&&v.row.score>0){
         const uid=String(run.user_id);
-        try{await api('leaderboard',{method:'POST',body:JSON.stringify({user_id:run.user_id,run_id:run.id,career_id:v.row.career_id,display_name:v.name||('בעלים #'+uid.replace(/-/g,'').slice(-4).toUpperCase()),club:v.row.club||'?',score:v.row.score,seasons:v.row.seasons,titles:v.row.titles,fate:v.row.fate})});}catch(e){if(e.status!==409&&!/duplicate|unique/i.test(String(e.body||e.message)))throw e}
+        const lbRow={user_id:run.user_id,run_id:run.id,career_id:v.row.career_id,display_name:v.name||('בעלים #'+uid.replace(/-/g,'').slice(-4).toUpperCase()),club:v.row.club||'?',score:v.row.score,seasons:v.row.seasons,titles:v.row.titles,fate:v.row.fate};
+        const ins=async b=>{try{await api('leaderboard',{method:'POST',body:JSON.stringify(b)})}catch(e){if(e.status!==409&&!/duplicate|unique/i.test(String(e.body||e.message)))throw e}};
+        /* r9: eu_titles נשלח רק אם העמודה קיימת ב-DB. אם לא, שומרים בלעדיה כדי שהקריירה לא תיתקע */
+        try{await ins({...lbRow,eu_titles:Math.max(0,Math.min(60,v.row.eu|0))})}catch(e){if(/eu_titles|column|PGRST204/i.test(String(e.body||e.message)))await ins(lbRow);else throw e}
       }
       await api('runs?id=eq.'+run.id,{method:'PATCH',body:JSON.stringify({status:v.status,verify_note:'r'+VERIFIER_REV+': '+v.note,verified_at:new Date().toISOString(),...(v.status==='verified'?{score:v.row.score,summary:v.summary||null}:{})})});
       console.log(run.id,v.status,v.note,'('+Math.round((Date.now()-t0)/1000)+'s)');
