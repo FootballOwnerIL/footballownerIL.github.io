@@ -6906,6 +6906,10 @@ function musSync(on,fade){try{const id=MUS[M&&M.sndT]?M.sndT:'E1',g=musG(),key=i
   if(MB.fb&&MB.id===id){MB.key=key;el.volume=g;if(el.paused){const q=el.play();if(q&&q.catch)q.catch(()=>{})}return}
   if(MB.busy)return;MB.busy=1;musBake(id,g,key).catch(()=>{}).then(()=>{MB.busy=0;if(MB.want&&MB.want!==MB.key){try{sndSync()}catch(e){}}})}catch(e){}}
 try{document.addEventListener('visibilitychange',()=>{if(document.hidden){try{if(_musEl)_musEl.pause();if(MB.el2)MB.el2.pause()}catch(e){}}else{try{sndSync()}catch(e){}}})}catch(e){}
+/* z78: ביציאה מהאתר (מעבר אפליקציה, נעילת מסך, סגירת לשונית) כל הסאונד נעצר: מוזיקה, דעיכה, רעש קהל ואלמנט השמירה בחיים. בחזרה sndSync מחזיר את מה שצריך */
+function sndHush(){try{if(_musEl)_musEl.pause();if(MB.el2)MB.el2.pause()}catch(e){}try{SND.ambStop()}catch(e){}try{if(typeof _sndEl!=='undefined'&&_sndEl)_sndEl.pause()}catch(e){}}
+try{document.addEventListener('visibilitychange',()=>{if(document.hidden)sndHush()});window.addEventListener('pagehide',sndHush)}catch(e){}
+try{document.addEventListener('freeze',sndHush);if(navigator.mediaSession){navigator.mediaSession.metadata=new MediaMetadata({title:'בעלים',artist:'מוזיקת תפריט'});navigator.mediaSession.setActionHandler('pause',()=>{try{sndHush()}catch(e){}});navigator.mediaSession.setActionHandler('play',()=>{try{sndSync()}catch(e){}})}}catch(e){}
 function sndSync(){try{if(!sndBase())return;if(!_sndTap){return}const live=sndLive(),t=live?LV.t:0;SND.tension(live?Math.max(0,Math.min(1,(t-60)/30)):0);
   try{SND.musicOff()}catch(e){}_sndMode='';musSync(!!M.sndM&&!live,live)
   if(M.sndE&&live)SND.ambStart(0);else SND.ambStop()}catch(e){}}
