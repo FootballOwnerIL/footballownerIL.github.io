@@ -40,7 +40,7 @@ export const RUN_BUDGET_MS=8*60*1000;   /* כל הניסיונות לריצה א
 export const DFS_BUDGET_MS=5*60*1000;   /* ניסיונות "שחזור redraw" בתוך ניסיון אחד */
 export const SWEEP_MS=15*60*1000;       /* אחרי כמה זמן בסבב לא מתחילים ריצות חדשות */
 export const STALE_DAYS=3;
-const CLOUD_UI=/^(duelOpen|duelJoin|duelCreate|duelShare|duelLoad|dayOpen|dayStart|lbOpen|lbLoad|lbSaveName|chClose|toTitle|help)\(|^window\._du\./;
+const CLOUD_UI=/^(lbTab|hofShare|duelOpen|duelJoin|duelCreate|duelShare|duelLoad|dayOpen|dayStart|lbOpen|lbLoad|lbSaveName|chClose|toTitle|help)\(|^window\._du\./;
 async function replayMain(){
   const {JSDOM,VirtualConsole}=await import('jsdom');
   const inp=JSON.parse(fs.readFileSync(0,'utf8'));
@@ -255,13 +255,16 @@ async function main(){
         const lbRow={user_id:run.user_id,run_id:run.id,career_id:v.row.career_id,display_name:v.name||('בעלים #'+uid.replace(/-/g,'').slice(-4).toUpperCase()),club:v.row.club||'?',score:v.row.score,seasons:v.row.seasons,titles:v.row.titles,fate:v.row.fate};
         const ins=async b=>{try{await api('leaderboard',{method:'POST',body:JSON.stringify(b)})}catch(e){if(e.status!==409&&!/duplicate|unique/i.test(String(e.body||e.message)))throw e}};
         /* r9: eu_titles נשלח רק אם העמודה קיימת ב-DB. אם לא, שומרים בלעדיה כדי שהקריירה לא תיתקע */
-        try{await ins({...lbRow,eu_titles:Math.max(0,Math.min(60,v.row.eu|0))})}catch(e){if(/eu_titles|column|PGRST204/i.test(String(e.body||e.message)))await ins(lbRow);else throw e}
+        /* r10: trk (אורך הקריירה: 0=10, 1=20, 2=40 עונות) לטופ 10 לפי קטגוריה. נשלח רק אם העמודה קיימת */
+        const tk=Number.isInteger(v.row.trk)&&v.row.trk>=0&&v.row.trk<=2?v.row.trk:null,full={...lbRow,eu_titles:Math.max(0,Math.min(60,v.row.eu|0)),...(tk!=null?{trk:tk}:{})};
+        try{await ins(full)}catch(e){if(/trk|eu_titles|column|PGRST204/i.test(String(e.body||e.message))){try{await ins({...lbRow,eu_titles:full.eu_titles})}catch(e2){if(/eu_titles|column|PGRST204/i.test(String(e2.body||e2.message)))await ins(lbRow);else throw e2}}else throw e}
       }
       await api('runs?id=eq.'+run.id,{method:'PATCH',body:JSON.stringify({status:v.status,verify_note:'r'+VERIFIER_REV+': '+v.note,verified_at:new Date().toISOString(),...(v.status==='verified'?{score:v.row.score,summary:v.summary||null}:{})})});
       console.log(run.id,v.status,v.note,'('+Math.round((Date.now()-t0)/1000)+'s)');
     }catch(e){
       console.log(run.id,'could not save result:',e.message);
-      try{await api('runs?id=eq.'+run.id,{method:'PATCH',body:JSON.stringify({status:'review',verify_note:('r'+VERIFIER_REV+': save failed: '+e.message).slice(0,200),verified_at:new Date().toISOString()})})}catch(_){}
+      /* r10: כשל שמירה (למשל תקלת רשת) לא נועל את הקריירה: ההערה בלי קידומת הגרסה, ולכן היא נבדקת שוב בסבב הבא */
+      try{await api('runs?id=eq.'+run.id,{method:'PATCH',body:JSON.stringify({status:'review',verify_note:('save failed, will retry: '+e.message).slice(0,200),verified_at:new Date().toISOString()})})}catch(_){}
     }
   }
 }
