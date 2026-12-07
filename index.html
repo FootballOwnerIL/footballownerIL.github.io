@@ -755,6 +755,7 @@ async function acPrefetch(){
     if(!error&&Array.isArray(data)&&data[0]&&data[0].seed!=null)AC.pend={id:data[0].run_id,seed:data[0].seed};
   }catch(e){}finally{AC.pf=0}
 }
+async function acLate(r){try{if(!_cl){for(let i=0;i<40&&!_cl;i++)await new Promise(z=>_nT(z,500))}if(!_cl)return false;if(!r.id){let q=await _cl.c.rpc('start_run',{p_ver:r.v||AC_GV});if((q.error||!Array.isArray(q.data)||!q.data[0])&&r.v!==AC_GV)q=await _cl.c.rpc('start_run',{p_ver:AC_GV});const data=q.data;if(q.error||!Array.isArray(data)||!data[0])return false;r.id=data[0].run_id;r.late=1}if(!r.b){const {error}=await _cl.c.rpc('begin_run',{p_run:r.id});if(!error)r.b=1}return !!(r.id&&r.b)}catch(e){return false}}
 async function acBegun(r){
   try{
     if(r&&r.id&&_cl){const {error}=await _cl.c.rpc('begin_run',{p_run:r.id});if(!error)r.b=1}
@@ -6856,7 +6857,7 @@ async function cloudQueueFlush(){
   }catch(e){console.warn('[cloud] queue',e&&e.message)}finally{_lbBusy=false}
 }
 /* z99: קריירה שהסתיימה במכשיר הזה ולא הגיעה לשרת (למשל נדחתה בגלל גודל): נשלחת שוב אוטומטית, עד 3 פעמים */
-function finResend(){try{if(!S||S.screen!=='final'||!S.ac||!S.ac.id||!S.ac.b||!Array.isArray(S.ac.l))return;const d=chDone()[S.ac.id]||{};if(d.sent||(d.auto|0)>=3)return;chDoneSet(S.ac.id,{auto:(d.auto|0)+1});chResend(S.ac.id)}catch(e){}}
+async function finResend(){try{if(!S||S.screen!=='final'||!S.ac||!Array.isArray(S.ac.l))return;if(!S.ac.id||!S.ac.b){if(!(await acLate(S.ac)))return;try{save()}catch(e){}}const d=chDone()[S.ac.id]||{};if(d.sent||(d.auto|0)>=3)return;chDoneSet(S.ac.id,{auto:(d.auto|0)+1});chResend(S.ac.id)}catch(e){}}
 /* "שלח שוב" לקריירת אתגר שהשרת לא קיבל */
 async function chResend(id){
   const f=lbFail(),row=f.find(x=>x.run_id===id);
@@ -6881,6 +6882,8 @@ function cloudScore(){
   if(!_clEn||!S||S.hofId==null)return;
   const r=S.ac;
   if(r&&r.id&&r.ch)chDoneSet(r.id,{k:r.ch.k,c:r.ch.c||null,d:r.ch.d||null,t:Date.now(),nb:r.b?0:1});
+  /* z102: קריירה שהתחילה לפני שהחיבור לשרת היה מוכן (בלי מספר ריצה או בלי אישור התחלה) נרשמת עכשיו, ונשלחת. השחזור ייכשל, והאימות הסלחני יקבל את הציון */
+  if(r&&(!r.id||!r.b)&&!r.lt_){r.lt_=1;acLate(r).then(ok=>{if(ok){try{save()}catch(e){}cloudScore()}});return}
   if(!r||!r.id||!r.b)return;
   try{const he=(M.hof||[]).find(e=>e.id===S.hofId);if(he&&!r.ch)lbMineAdd({id:r.id,name:cloudName(),club:he.club,score:Math.round(Number(he.os)||0),seasons:he.se||0,titles:he.ti||0,eu:euT(),t:Date.now()})}catch(e){}
   /* a45: הציון שהמשחק חישב נשלח יחד עם הלוג. אם השחזור הטכני בשרת נכשל, הקריירה לא נתקעת: השרת מקבל את הציון אחרי בדיקות סבירות (אימות "סלחני"). שחזור מוצלח תמיד קובע את הציון במקום הציון הזה */
@@ -7371,7 +7374,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t&&t.hasAttribute&&t.h
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-sndv')&&M){try{msave()}catch(x){}_sndTap=1;sndWake();try{sndSync()}catch(x){}if(M.sndE&&!M.sndM)SND.play('miniWin',0)}});
 const _drawS=draw;draw=function(){const r=_drawS.apply(this,arguments);try{sndSync();onbShow();sndNotice();verFlush()}catch(e){}return r};
 }catch(e){console.error(e)}
-const BUILD='2026-12-08z101';
+const BUILD='2026-12-08z102';
 
 /* z95: מסך פרופיל ראשון לכל משתמש (פעם אחת): שם, קבוצה אהובה, מוזיקה, סיור. עיצוב בלבד, בלי קשר לחוקי המשחק */
 const ONB_POP=['מכבי חיפה','הפועל באר שבע','מכבי תל אביב'];
