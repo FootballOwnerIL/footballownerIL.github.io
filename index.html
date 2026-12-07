@@ -6411,7 +6411,7 @@ function metaSeason(){try{const g=S.games||[],sm=S.sum,w=g.filter(x=>x.out===0).
    mxs('pTen',Math.max(0,...S.ro.map(p=>S.season-(p.js==null?S.season:p.js))));
    if(S.f>=90&&S.c>=90&&S.s>=90)ek('tri90');if(S.f>80)ek('f80')}catch(e){console.error(e)}
   achCheck();msave()}catch(e){console.error(e)}}
-function metaCareer(){try{S.hofDone=1;const cg=careerGrade(),w1=S.saleW!=null?S.saleW:ownW(),e={id:gNow(),club:clubOf().n,lv0:clubOf().lv,se:S.season,ti:S.titles||0,lt:(S.lowT||[]).length,cu:S.cupWins||0,tt:S.totoWins||0,ec:(S.eCups||[]).slice(),w0:Math.round((S.W00||0)*10)/10,w1:Math.round(w1*10)/10,gr:cg.gr,sc:Math.round(cg.g*10)/10,os:(()=>{try{return curScore().score}catch(e){return 0}})(),ow:1,fate:S.fate,sw:S.sw||0,tk:S.trk==null?null:S.trk,et:S.endTrk?1:0};if(S.cs){const c=S.cs;Object.assign(e,{W:c.W,D:c.D,L:c.L,gf:c.gf,ga:c.ga,cl:c.cl,ws:c.ws,us:c.us,pts:c.pts,bp:c.bp,bw:c.bw,bl:c.bl,pv:Math.max(0,...(S.wh||[0])),db:c.db||0,tsb:c.tsb||0,mg:c.mg||0,es:c.es||0,bs:c.bs||null,bpl:c.bpl||null})}
+function metaCareer(){try{S.hofDone=1;const cg=careerGrade(),w1=S.saleW!=null?S.saleW:ownW(),e={id:gNow(),club:clubOf().n,lv0:clubOf().lv,se:S.season,ti:S.titles||0,lt:(S.lowT||[]).length,ltL:(S.lowT||[]).filter(x=>/לאומית/.test(x)).length,ltA:(S.lowT||[]).filter(x=>!/לאומית/.test(x)).length,cu:S.cupWins||0,tt:S.totoWins||0,ec:(S.eCups||[]).slice(),w0:Math.round((S.W00||0)*10)/10,w1:Math.round(w1*10)/10,gr:cg.gr,sc:Math.round(cg.g*10)/10,os:(()=>{try{return curScore().score}catch(e){return 0}})(),ow:1,fate:S.fate,sw:S.sw||0,tk:S.trk==null?null:S.trk,et:S.endTrk?1:0};if(S.cs){const c=S.cs;Object.assign(e,{W:c.W,D:c.D,L:c.L,gf:c.gf,ga:c.ga,cl:c.cl,ws:c.ws,us:c.us,pts:c.pts,bp:c.bp,bw:c.bw,bl:c.bl,pv:Math.max(0,...(S.wh||[0])),db:c.db||0,tsb:c.tsb||0,mg:c.mg||0,es:c.es||0,bs:c.bs||null,bpl:c.bpl||null})}
   S.hofId=e.id;M.st.ca=mst('ca')+1;if((S.prC||0)>=2)M.st.trf=mst('trf')+1;if(cg.gr==='A+'&&(S.titles||0)>0&&(S.cupWins||0)>0&&(S.eCups||[]).length>0)M.st.emp=mst('emp')+1;if(cg.gr==='A+')M.st.ap=mst('ap')+1;if(cg.gr==='A+'||cg.gr==='A')M.st.aa=mst('aa')+1;if(S.fate==='sale'&&w1>=e.w0*1.5)M.st.sold=mst('sold')+1;if(S.fate==='retired')M.st.ret=mst('ret')+1;M.hof.push(e);M.hof.sort((a,b)=>(b.os||0)-(a.os||0)||b.sc-a.sc);M.hof=M.hof.slice(0,12);achCheck();msave();save()}catch(e){console.error(e)}}
 /* הודעות קופצות ואנימציות */
 function toast(t){try{document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);gT(()=>e.remove(),2800)}catch(e){}}
@@ -6528,53 +6528,52 @@ function rrP(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);el
 function hexA(h,a){h=String(h||'#1e5bd8').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h.slice(0,6),16)||0;return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'}
 async function shareHofImg(e,rank,top){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),cc=CLUBS.find(q=>q.n===e.club)||clubOf(),Y='#f2c200',c1=cc.c1||'#1e5bd8',c2=cc.c2||Y;
   const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
-  /* רקע: לילה באצטדיון בצבעי המועדון */
   let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#050a16');g.addColorStop(.55,'#0b1730');g.addColorStop(1,'#04140c');x.fillStyle=g;x.fillRect(0,0,W,H);
   g=x.createRadialGradient(540,-120,40,540,-120,900);g.addColorStop(0,hexA(c1,.55));g.addColorStop(1,hexA(c1,0));x.fillStyle=g;x.fillRect(0,0,W,H);
-  /* זרקורים */
   [[90,-40,1],[990,-40,-1]].forEach(([sx,sy,d])=>{for(let k=0;k<3;k++){x.save();x.globalCompositeOperation='lighter';const gr=x.createLinearGradient(sx,sy,540+d*(k*90-260),900);gr.addColorStop(0,'rgba(255,245,210,.20)');gr.addColorStop(1,'rgba(255,245,210,0)');x.fillStyle=gr;x.beginPath();x.moveTo(sx,sy);x.lineTo(540+d*(k*120-330),980);x.lineTo(540+d*(k*120-230),980);x.closePath();x.fill();x.restore()}
     x.fillStyle='rgba(255,250,225,.9)';for(let i=0;i<4;i++)for(let j=0;j<2;j++){x.beginPath();x.arc(sx+d*(i*16-24),sy+60+j*16,6,0,7);x.fill()}});
-  /* יציע: קהל מנוקד בצבעי המועדון */
   let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
   for(let i=0;i<1300;i++){const yy=1040+rnd()*130,xx=rnd()*W;x.fillStyle=rnd()<.5?hexA(c1,.35+rnd()*.3):hexA(c2,.3+rnd()*.3);x.beginPath();x.arc(xx,yy,2+rnd()*3,0,7);x.fill()}
   g=x.createLinearGradient(0,1030,0,1180);g.addColorStop(0,'rgba(5,10,22,.85)');g.addColorStop(1,'rgba(5,10,22,0)');x.fillStyle=g;x.fillRect(0,1030,W,150);
-  /* דשא עם פסים ופרספקטיבה */
   g=x.createLinearGradient(0,1175,0,H);g.addColorStop(0,'#0f5a2e');g.addColorStop(1,'#063418');x.fillStyle=g;x.fillRect(0,1175,W,H-1175);
   for(let i=0;i<9;i++){if(i%2)continue;x.fillStyle='rgba(255,255,255,.045)';x.beginPath();const a=i/9,b=(i+1)/9;x.moveTo(540+(a-.5)*700,1175);x.lineTo(540+(b-.5)*700,1175);x.lineTo(540+(b-.5)*2600,H);x.lineTo(540+(a-.5)*2600,H);x.closePath();x.fill()}
   x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=3;x.beginPath();x.ellipse(540,1290,250,45,0,0,7);x.stroke();x.beginPath();x.moveTo(0,1290);x.lineTo(W,1290);x.stroke();
-  /* סמל ענק כסימן מים */
   const crB=await svgImg(crest(cc.n,600,1));if(crB){x.save();x.globalAlpha=.06;x.drawImage(crB,240,260,600,720);x.restore()}
-  /* מסגרת זהב כפולה */
   const fr=(m,w,col)=>{x.strokeStyle=col;x.lineWidth=w;x.strokeRect(m,m,W-2*m,H-2*m)};fr(24,6,'#c9a227');fr(38,2,'rgba(242,194,0,.55)');
   [[24,24],[W-24,24],[24,H-24],[W-24,H-24]].forEach(([px,py])=>{x.save();x.translate(px,py);x.rotate(Math.PI/4);x.fillStyle=Y;x.fillRect(-11,-11,22,22);x.restore()});
-  /* כותרת */
+  /* כותרת: מקום ברשימה האישית (לא דירוג עולמי) */
   x.direction='rtl';x.textBaseline='alphabetic';
   const cr=await svgImg(crest(cc.n,200,1));if(cr)x.drawImage(cr,850,70,150,180);
-  x.textAlign='right';x.fillStyle=Y;x.font='bold 36px system-ui,Arial';x.fillText('🏛️ היכל התהילה'+(rank?' · מקום '+rank:''),825,112);
+  x.textAlign='right';x.fillStyle=Y;x.font='bold 34px system-ui,Arial';x.fillText(rank?'🏛️ מקום '+rank+' בקריירות שלי':'🏛️ היכל התהילה',825,112);
   x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=12;x.fillStyle='#fff';x.font='bold 76px system-ui,Arial';x.fillText(e.club,825,202);x.shadowBlur=0;
-  x.fillStyle='#b8c8e6';x.font='34px system-ui,Arial';x.fillText(e.se+' עונות · התחיל ב'+(LGS[e.lv0]?LGS[e.lv0].n:'')+' · '+(FATEN[e.fate]||''),825,252);
+  /* שורת סיפור: מאיפה ולאן */
+  const sh=n=>n==='הליגה הלאומית'?'הלאומית':n,L0=LGS[e.lv0]?sh(LGS[e.lv0].n):'',ucl=euN(e,'ליגת האלופות'),uel=euN(e,'הליגה האירופית'),uecl=euN(e,'הקונפרנס');
+  const peak=ucl?'לגביע ליגת האלופות':uel?'לגביע הליגה האירופית':uecl?'לגביע הקונפרנס':e.ti?(e.ti===1?'לאליפות':'ל־'+e.ti+' אליפויות'):'';
+  const story=e.se+' עונות · '+(e.lv0>0&&L0?'מ'+L0+(peak?' '+peak:''):(e.ti?e.ti+' אליפויות בליגת העל':'בליגת העל'));
+  x.fillStyle='#d6e2f8';x.font='36px system-ui,Arial';x.fillText(story,825,256);
   x.fillStyle=Y;x.fillRect(76,84,108,62);x.fillStyle='#2a2200';x.font='bold 44px system-ui,Arial';x.textAlign='center';x.direction='ltr';x.fillText(e.gr,130,131);x.direction='rtl';
-  /* טופ 10 */
   let yS=345;if(top){const tx='🌍 מקום '+top.r+' בטופ 10 העולמי · קריירות של '+top.s+' עונות';x.font='bold 32px system-ui,Arial';const tw=x.measureText(tx).width+60;g=x.createLinearGradient(540-tw/2,0,540+tw/2,0);g.addColorStop(0,'#8a6a00');g.addColorStop(.5,'#f2c200');g.addColorStop(1,'#8a6a00');x.fillStyle=g;rrP(x,540-tw/2,292,tw,58,29);x.fill();x.fillStyle='#1a1200';x.fillText(tx,540,332);yS=400}
   x.textAlign='center';x.fillStyle='#b8c8e6';x.font='38px system-ui,Arial';x.fillText('ציון הקריירה',540,yS);
   g=x.createRadialGradient(540,yS+120,20,540,yS+120,330);g.addColorStop(0,'rgba(242,194,0,.28)');g.addColorStop(1,'rgba(242,194,0,0)');x.fillStyle=g;x.fillRect(150,yS-60,780,340);
   x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=18;x.fillStyle=Y;x.font='bold 200px system-ui,Arial';x.direction='ltr';x.fillText(Math.round(e.os||0).toLocaleString('en-US'),540,yS+190);x.direction='rtl';x.shadowBlur=0;
-  /* נתונים */
-  const yB=yS+240,st=[];if(e.W!=null)st.push(['מאזן',e.W+'-'+e.D+'-'+e.L]);if(e.gf!=null)st.push(['שערים',e.gf+':'+e.ga]);st.push(['שווי המועדון',fm(e.w0)+' → '+fm(e.w1)]);
+  /* נתונים: שווי המועדון בסוף בלבד */
+  const yB=yS+240,st=[];if(e.W!=null)st.push(['מאזן',e.W+'-'+e.D+'-'+e.L]);if(e.gf!=null)st.push(['שערים',e.gf+':'+e.ga]);st.push(['שווי המועדון בסוף',fm(e.w1)]);
   const sw=940/st.length;st.forEach((s,i)=>{const cx=1010-sw*i-sw/2;x.fillStyle='rgba(8,14,30,.72)';rrP(x,cx-sw/2+10,yB,sw-20,112,18);x.fill();x.strokeStyle='rgba(242,194,0,.35)';x.lineWidth=2;x.stroke();x.fillStyle='#9fb3d6';x.font='27px system-ui,Arial';x.fillText(s[0],cx,yB+42);x.fillStyle='#fff';x.font='bold 40px system-ui,Arial';x.direction='ltr';x.fillText(s[1],cx,yB+92);x.direction='rtl'});
-  /* ארון התארים: מדף עץ */
-  const T=[['league',e.ti,'אליפויות'],['state',e.cu,'גביעי מדינה'],['toto',e.tt||0,'גביעי טוטו'],['ucl',euN(e,'ליגת האלופות'),'ליגת האלופות'],['uel',euN(e,'הליגה האירופית'),'הליגה האירופית'],['uecl',euN(e,'הקונפרנס'),'קונפרנס ליג'],['league',e.lt,'אליפות בליגה נמוכה']].filter(t=>t[1]>0).slice(0,6);
+  /* מדף: כל תואר עם הצלחת או הגביע שלו, שם קצר, מספר */
+  const lL=e.ltL!=null?e.ltL:(e.lv0===1?e.lt:0),lA=e.ltA!=null?e.ltA:(e.lv0===1?0:e.lt);
+  const T=[['league',e.ti,'ליגת העל'],['ucl',ucl,'ליגת האלופות'],['uel',uel,'הליגה האירופית'],['uecl',uecl,'הקונפרנס'],['state',e.cu,'גביע המדינה'],['toto',e.tt||0,'גביע הטוטו'],['leagueL',lL,'הלאומית'],['leagueA',lA,'ליגה א׳']].filter(t=>t[1]>0&&TQI[t[0]]).slice(0,7);
   const yT=yB+150;
   if(T.length){x.fillStyle='rgba(5,10,22,.55)';rrP(x,60,yT,960,250,22);x.fill();
-    const w=Math.min(160,940/T.length);for(let i=0;i<T.length;i++){const t=T[i],cx=540+(T.length-1)*w/2-w*i,im=await img('data:image/webp;base64,'+TQI[t[0]]);if(im){const h=140,ww=h*im.width/im.height;x.save();x.shadowColor='rgba(255,215,120,.45)';x.shadowBlur=22;x.drawImage(im,cx-ww/2,yT+14,ww,h);x.restore()}
-      x.fillStyle=Y;x.font='bold 42px system-ui,Arial';x.direction='ltr';x.fillText('×'+t[1],cx,yT+198);x.direction='rtl';x.fillStyle='#dfe9ff';x.font='23px system-ui,Arial';x.fillText(t[2],cx,yT+232)}
-    g=x.createLinearGradient(0,yT+156,0,yT+170);g.addColorStop(0,'#a8763d');g.addColorStop(1,'#4a2e14');x.fillStyle=g;x.fillRect(80,yT+154,920,12)}
-  /* השחקן הכי טוב */
+    const w=Math.min(170,920/T.length),ih=Math.min(140,w*.95);
+    g=x.createLinearGradient(0,yT+156,0,yT+170);g.addColorStop(0,'#a8763d');g.addColorStop(1,'#4a2e14');x.fillStyle=g;x.fillRect(80,yT+154,920,12);
+    for(let i=0;i<T.length;i++){const t=T[i],cx=540+(T.length-1)*w/2-w*i,im=await img('data:image/webp;base64,'+TQI[t[0]]);if(im){const ww=ih*im.width/im.height;x.save();x.shadowColor='rgba(255,215,120,.45)';x.shadowBlur=22;x.drawImage(im,cx-ww/2,yT+154-ih,ww,ih);x.restore()}
+      x.fillStyle=Y;x.font='bold 40px system-ui,Arial';x.direction='ltr';x.fillText('×'+t[1],cx,yT+206);x.direction='rtl';
+      let fs=24;x.font=fs+'px system-ui,Arial';while(fs>17&&x.measureText(t[2]).width>w-10){fs--;x.font=fs+'px system-ui,Arial'}x.fillStyle='#dfe9ff';
+      if(x.measureText(t[2]).width>w-10&&t[2].includes(' ')){const p=t[2].split(' ');x.fillText(p[0],cx,yT+228);x.fillText(p.slice(1).join(' '),cx,yT+228+fs)}else x.fillText(t[2],cx,yT+236)}}
   if(e.bpl){const b=e.bpl,yP=yT+275;x.fillStyle='rgba(8,14,30,.78)';rrP(x,150,yP,780,110,20);x.fill();x.strokeStyle='rgba(242,194,0,.35)';x.lineWidth=2;x.stroke();x.fillStyle=GC[GRP[b.pos]]||'#345';x.beginPath();x.arc(860,yP+55,42,0,7);x.fill();x.fillStyle='#fff';x.font='bold 40px system-ui,Arial';x.direction='ltr';x.fillText(String(b.r),860,yP+69);x.direction='rtl';
     x.textAlign='right';x.fillStyle='#9fb3d6';x.font='25px system-ui,Arial';x.fillText('⭐ השחקן הכי טוב בקריירה',795,yP+42);x.fillStyle='#fff';x.font='bold 38px system-ui,Arial';x.fillText((b.fl||'')+' '+b.n,795,yP+88);x.textAlign='center'}
   x.font='bold 30px system-ui,Arial';{const ft='בעלים · footballowneril.github.io',fw=x.measureText(ft).width+50;x.fillStyle='rgba(4,10,20,.82)';rrP(x,540-fw/2,1270,fw,56,28);x.fill();x.strokeStyle='rgba(242,194,0,.5)';x.lineWidth=2;x.stroke();x.fillStyle='#fff';x.fillText(ft,540,1309)}
   return c}
-
 /* האם הקריירה בטופ 10 של אורך הקריירה שלה (כמו שמוצג במסך הדירוג) */
 async function hofTop(e){try{if(!_clEn||!_cl||e.tk==null||!TRK[e.tk])return null;const top=await cloudTop(10,e.tk);if(!top)return null;const L=lbFill(top,e.tk),i=L.findIndex(x=>!x.fake&&String(x.career_id)===String(e.id)&&(!x.user_id||x.user_id===_cl.uid));return i>=0?{r:i+1,s:TRK[e.tk].s}:null}catch(x){return null}}
 async function hofShare(id){const L=M.hof||[],i=L.findIndex(x=>String(x.id)===String(id)),e=L[i];if(!e)return;toast('מכין את התמונה…');try{const top=await hofTop(e),c=await shareHofImg(e,i+1,top);shareOut(c)}catch(x){console.error(x);toast('השיתוף לא נתמך במכשיר הזה')}}
@@ -6820,7 +6819,7 @@ function cloudName(){
 function ilDay(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date())}catch(e){return null}}
 var _lbMem=null;
 function cloudQueue(){try{const q=JSON.parse(localStorage.getItem('owner_lbq2'));if(Array.isArray(q)&&q.length)return q}catch(e){}return _lbMem?_lbMem.slice():[]}
-function cloudQueueSet(q){_lbMem=q.slice(-4);try{localStorage.setItem('owner_lbq2',JSON.stringify(_lbMem))}catch(e){try{localStorage.removeItem('owner_lbq2')}catch(e2){}}}
+function cloudQueueSet(q){q=q.map(r=>{try{if(r&&r.log&&Array.isArray(r.log.l)&&r.log.sc&&JSON.stringify(r.log).length>900000)return Object.assign({},r,{log:Object.assign({},r.log,{l:r.log.l.slice(0,1500),cut:r.log.l.length})})}catch(e){}return r});_lbMem=q.slice(-4);try{localStorage.setItem('owner_lbq2',JSON.stringify(_lbMem))}catch(e){try{localStorage.removeItem('owner_lbq2')}catch(e2){}}}
 /* מקטין יומן לפני שליחה: טביעות המצב נשארות רק בדגימה (גם ביומנים ישנים שממתינים בתור) */
 function lbSlim(log){try{if(!log||!Array.isArray(log.l))return log;let k=0;const l=log.l.map(e=>{const v=e[4];if(!v||typeof v!=='object')return e;const ks=Object.keys(v),fp=ks.some(x=>x.slice(0,3)==='zz_'||x.slice(0,2)==='q_');if(!fp)return e;k++;if(k%4===1)return e;const o={};let n=0;for(const x of ks)if(x.slice(0,3)!=='zz_'&&x.slice(0,2)!=='q_'){o[x]=v[x];n++}const c=e.slice();c[4]=n?o:0;return c});return Object.assign({},log,{l})}catch(e){return log}}
 /* קריירות אתגר שהסתיימו במכשיר הזה, כדי לדעת להגיד "סיימת" גם כשהשרת לא קיבל */
@@ -6842,6 +6841,8 @@ async function cloudQueueFlush(){
   try{
     for(const row0 of cloudQueue()){
       const row=Object.assign({},row0,{log:lbSlim(row0.log)});
+      /* z100: יומן גדול (קריירה ארוכה) נחסם בדרך לשרת. השחזור ממילא לא מצליח בקריירות ארוכות, לכן שולחים יומן מקוצר עם הציון, והאימות הסלחני מקבל אותו */
+      try{if(row.log&&Array.isArray(row.log.l)&&row.log.sc&&JSON.stringify(row.log).length>900000)row.log=Object.assign({},row.log,{l:row.log.l.slice(0,1500),cut:row.log.l.length})}catch(e){}
       let error=null;try{const r=await _cl.c.rpc('submit_run',{p_run:row.run_id,p_log:row.log,p_name:lbClean(row.name)||cloudName()});error=r.error}catch(e){error={message:e&&e.message||'network'}}
       /* z99: קריירה ארוכה שהשרת דוחה בגלל גודל היומן: שולחים שוב יומן מקוצר עם הציון שהמשחק חישב, והאימות הסלחני מקבל אותו */
       if(error&&error.code==='22023'&&/size|bad log/.test(String(error.message||''))&&row.log&&Array.isArray(row.log.l)&&row.log.sc){try{const lg=Object.assign({},row.log,{l:row.log.l.slice(0,1500),cut:row.log.l.length});const r2=await _cl.c.rpc('submit_run',{p_run:row.run_id,p_log:lg,p_name:lbClean(row.name)||cloudName()});error=r2.error}catch(e){error={message:e&&e.message||'network'}}}
@@ -7370,7 +7371,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t&&t.hasAttribute&&t.h
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-sndv')&&M){try{msave()}catch(x){}_sndTap=1;sndWake();try{sndSync()}catch(x){}if(M.sndE&&!M.sndM)SND.play('miniWin',0)}});
 const _drawS=draw;draw=function(){const r=_drawS.apply(this,arguments);try{sndSync();onbShow();sndNotice();verFlush()}catch(e){}return r};
 }catch(e){console.error(e)}
-const BUILD='2026-12-08z100';
+const BUILD='2026-12-08z101';
 
 /* z95: מסך פרופיל ראשון לכל משתמש (פעם אחת): שם, קבוצה אהובה, מוזיקה, סיור. עיצוב בלבד, בלי קשר לחוקי המשחק */
 const ONB_POP=['מכבי חיפה','הפועל באר שבע','מכבי תל אביב'];
