@@ -34,7 +34,9 @@ function validateLog(L){
 
 /* screen actions that only talk to the cloud/UI and never touch the career: they may not exist on the replayed screen */
 /* עולה בכל שינוי בלוגיקת האימות: ריצות במצב review נבדקות מחדש אוטומטית כשהמספר הזה משתנה */
-export const VERIFIER_REV=7;
+export const VERIFIER_REV=8;
+/* r11 (REV 8): גרסה שעלתה באמצע קריירה. בטעינה מחדש ('R') הלקוח רושם את גרסת המשחק שנטענה, והשחזור ממשיך מאותה נקודה עם הגרסה הזאת.
+   ללוגים ישנים (בלי גרסה ב-R) מנסים להחליף גרסה ב-R האחרון לפני ההבדל הראשון במצב */
 /* r8 (בלי שינוי ב-REV): תקציבי זמן, כדי שקריירה אחת לא תחסום את התור ושה-workflow לא ייהרג ב-30 דקות. ריצה ב-review מעל STALE_DAYS נסגרת אוטומטית */
 export const RUN_BUDGET_MS=8*60*1000;   /* כל הניסיונות לריצה אחת */
 export const DFS_BUDGET_MS=5*60*1000;   /* ניסיונות "שחזור redraw" בתוך ניסיון אחד */
@@ -44,13 +46,13 @@ const CLOUD_UI=/^(lbTab|hofShare|duelOpen|duelJoin|duelCreate|duelShare|duelLoad
 async function replayMain(){
   const {JSDOM,VirtualConsole}=await import('jsdom');
   const inp=JSON.parse(fs.readFileSync(0,'utf8'));
-  const {html,seed,runId,log}=inp;const kind=inp.kind||'free';const dcode=inp.code||null;
+  const {html,seed,runId,log}=inp;const HV=inp.htmls||{};let curV=String(log.v||'');const kind=inp.kind||'free';const dcode=inp.code||null;
   const bad=validateLog(log);if(bad)return out({ok:false,err:'invalid log: '+bad});
   let result=null;
-  const mk=(ls)=>{
+  const mk=(ls,H)=>{
     let rnow=1_800_000_000_000,tid=1;const q=[];
     const vc=new VirtualConsole();vc.on('jsdomError',()=>{});
-    const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://footballowneril.github.io/',virtualConsole:vc,beforeParse(w){
+    const dom=new JSDOM(H||html,{runScripts:'dangerously',url:'https://footballowneril.github.io/',virtualConsole:vc,beforeParse(w){
       w.Math.random=mul(12345);
       if(ls)for(const k in ls)if(ls[k]!=null)w.localStorage.setItem(k,ls[k]);
       const RD=w.Date;w.Date=class extends RD{constructor(...a){a.length?super(...a):super(rnow)}static now(){return rnow}};
@@ -76,7 +78,8 @@ async function replayMain(){
     if(en[0]==='R'){
       const ls={owner_v9:w.localStorage.getItem('owner_v9'),owner_meta1:w.localStorage.getItem('owner_meta1')};
       const keep=w.eval('S&&S.ac?S.ac.lt0:0');
-      w.close();w=mk(ls);
+      const tv=en[5];let nh=null;if(tv&&tv!==curV&&HV[tv]){nh=HV[tv];curV=tv}else if(curV&&HV[curV])nh=HV[curV];
+      w.close();w=mk(ls,nh);
       const cur=w.eval('S&&S.ac?S.ac:null');if(!cur)return out({ok:false,err:'reload lost the run at action '+k});
       cur.lt0=keep;w.__r=cur;
       continue;
@@ -85,6 +88,7 @@ async function replayMain(){
     let ok=false;
     try{ok=w.acPlay(w.__r,en)}catch(e){return out({ok:false,err:'replay crashed at action '+k+': '+String(e&&e.message||e).slice(0,100)})}
     k++;
+    if(w.__mm&&MMK==null)MMK=k;
     if(w.__mm){const m=w.__mm;if(INJL.length)return out({ok:false,err:'state differed before action '+k,failK:k,mm:1});if(!warn)warn='warning: state differed before action '+k+' ('+String(m.str).slice(0,30)+'): '+m.bad.slice(0,6).join(',');w.__mm=null}
     for(const I of INJL)if(k===I[0]){const T0=w.__r.lt0;w.eval('(function(){const T='+(T0+I[1])+';acPump(T);AC.last=Math.max(AC.last,T);AC.L=T;AC.ent=1;AC.rp=1;try{draw()}finally{AC.ent=0;AC.rp=0}})()')}
     if(!ok&&CLOUD_UI.test(String(w.__r.d[en[2]]))){ok=true}
@@ -102,7 +106,8 @@ async function replayMain(){
   }
   out({ok:true,row:result,actions:k,warn});
 }
-function out(o){process.stdout.write(JSON.stringify(o));process.exit(0)}
+let MMK=null;
+function out(o){if(o&&!o.ok&&MMK!=null)o.mmK=MMK;process.stdout.write(JSON.stringify(o));process.exit(0)}
 
 /* ================= parent: talks to Supabase with the service key ================= */
 /* Some old clients redrew the screen during a sponsor mini-game without logging it, which restarts the mini-game.
@@ -160,6 +165,14 @@ export function gameHtmlsFor(ver,max=10,git=(args)=>execFileSync('git',args,{enc
   }catch(e){}
   return htmlsCache[ver]=out;
 }
+/* r11: גרסאות המשחק (AC_GV) שעלו אחרי ver, מהקרובה לרחוקה */
+const versCache={};
+export function gameVersionsAfter(ver,max=3,git=(args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:100*1024*1024})){
+  if(!VER_RE.test(ver))return [];
+  if(!versCache.all){const all=[];try{const shas=git(['log','--format=%H','-n','400','--','index.html']).split('\n').filter(Boolean);for(const sha of shas){const m=git(['show',sha+':index.html']).match(/const AC_GV='([^']+)';/);if(m&&!all.includes(m[1]))all.push(m[1])}}catch(e){}versCache.all=all}
+  const all=versCache.all,i=all.indexOf(ver);if(i<=0)return [];
+  return all.slice(Math.max(0,i-max),i).reverse();
+}
 /* plausibility: the career cannot have lasted longer than the wall clock between begin_run and submit_run, and no human plays faster than this */
 export function timingProblem(run,logRow){
   const L=logRow.log,last=L.l.slice(1).reduce((a,e)=>a+e[1],0);
@@ -190,11 +203,23 @@ export async function verifyRun(run,deps){
   const soft=why=>{const sc=softClaim(lr.log);return sc?{status:'verified',kind,summary:null,row:sc,name:lr.display_name,note:'soft: '+String(why).slice(0,160)+', accepted the game-reported score '+sc.score}:null};
   if(!html)return soft('game version '+ver+' not in history')||{status:'retry',note:'game version '+ver+' not found in history yet'};
   const tp=timingProblem(run,lr);if(tp)return soft(tp)||{status:'review',note:tp};
+  const HM={};for(const e of lr.log.l)if(e[0]==='R'&&e[5]&&!(e[5] in HM)){const h=deps.html(String(e[5]));if(h)HM[e[5]]=h}
   const cands=deps.htmls?(deps.htmls(ver)||[]):[];if(!cands.length||cands[0]!==html)cands.unshift(html);
   let res=null,tried=0;const T0=Date.now();
   for(const h of cands){
     if(tried>0&&Date.now()-T0>RUN_BUDGET_MS)break; /* r8: תקציב זמן לריצה אחת */
-    tried++;res=deps.replay({html:h,seed:run.seed,runId:run.id,log:lr.log,kind,code:run.duel_code||null});if(res.ok)break}
+    tried++;res=deps.replay({html:h,seed:run.seed,runId:run.id,log:lr.log,kind,code:run.duel_code||null,htmls:HM});if(res.ok)break}
+  /* r11: לוג ישן בלי גרסה ב-R: אולי עלתה גרסה חדשה באמצע. מחליפים גרסה ב-R האחרון לפני ההבדל הראשון במצב (או לפני הכישלון) */
+  if(!res.ok&&deps.after&&Date.now()-T0<RUN_BUDGET_MS){
+    const K=res.mmK!=null?res.mmK:res.failK;const Ls=lr.log.l;
+    if(K!=null&&!Ls.some(e=>e[0]==='R'&&e[5])){
+      let kk=0,ri=-1;for(let i=0;i<Ls.length;i++){if(Ls[i][0]==='R'){if(kk<=K)ri=i;continue}kk++;if(kk>K)break}
+      if(ri>=0)for(const nv of deps.after(ver)){const nh=deps.html(nv);if(!nh)continue;if(Date.now()-T0>RUN_BUDGET_MS)break;
+        const L2={...lr.log,l:Ls.map((e,i)=>{if(i<ri||e[0]!=='R')return e;const x=e.slice(0,5);while(x.length<5)x.push(0);x.push(nv);return x})};
+        const r2=deps.replay({html,seed:run.seed,runId:run.id,log:L2,kind,code:run.duel_code||null,htmls:{...HM,[nv]:nh}});
+        if(r2.ok){res={...r2,warn:((r2.warn||'')+' | game updated mid-career to '+nv).trim()};break}}
+    }
+  }
   if(res.ok&&tried>1)res.warn=((res.warn||'')+' | replayed with older build #'+tried+' of this version').trim();
   if(!res.ok){
     /* פסילה רק על הוכחה חזקה. כל כשל טכני של השחזור (פעולה חסרה, לא הגיע לסוף, קריסה) הוא 'review' ולא פסילה: הקריירה נשמרת ונבדקת שוב */
@@ -244,7 +269,7 @@ async function main(){
     if(Date.now()-TSTART>SWEEP_MS){console.log('time budget reached, the rest wait for the next round');break}
     const t0=Date.now();let v;
     if(run.kind==='duel'&&run.duel_id){try{const d=await api('duels?id=eq.'+run.duel_id+'&select=code',{headers:{Prefer:''}});run.duel_code=d&&d[0]&&d[0].code}catch(e){}}
-    try{v=await verifyRun(run,{html:gameHtmlFor,htmls:gameHtmlsFor,replay:replayInChild})}catch(e){v={status:'retry',note:'error '+String(e.message).slice(0,100)}}
+    try{v=await verifyRun(run,{html:gameHtmlFor,htmls:gameHtmlsFor,after:gameVersionsAfter,replay:replayInChild})}catch(e){v={status:'retry',note:'error '+String(e.message).slice(0,100)}}
     if(v.status==='retry'){
       if(Date.now()-new Date(run.created_at)>3*864e5)v={status:'review',note:v.note};
       else{console.log(run.id,'retry later:',v.note);continue}
