@@ -729,7 +729,7 @@ function acCap(e){
   if(ty==='click'&&/^start\(/.test(str)){r=acNewRun(T,str);AC.sp=r}
   if(!r){acBegin(T,null);queueMicrotask(acEnd);return}
   acBegin(T,r);
-  acLog(r,T,kind,str,flag,Object.assign({},acVals(),r.n%25===1?acFp():null,r.n>=40&&r.n<=130&&r.n%10===0?acFp2():null),ty==='input'?String(el.value):ty==='keydown'?'Enter':null);
+  acLog(r,T,kind,str,flag,Object.assign({},acVals(),(r.n<=150?r.n%5===1:r.n%25===1)?acFp():null,r.n>=40&&r.n<=130&&r.n%10===0?acFp2():null),ty==='input'?String(el.value):ty==='keydown'?'Enter':null);
   queueMicrotask(acEnd);
 }
 function acTake(){const r=AC.sp;AC.sp=null;if(r){try{acBegun(r)}catch(e){}}return r}
@@ -7579,7 +7579,7 @@ var _lbMem=null;
 function cloudQueue(){try{const q=JSON.parse(localStorage.getItem('owner_lbq2'));if(Array.isArray(q)&&q.length)return q}catch(e){}return _lbMem?_lbMem.slice():[]}
 function cloudQueueSet(q){q=q.map(r=>{try{if(r&&r.log&&Array.isArray(r.log.l)&&r.log.sc&&JSON.stringify(r.log).length>900000)return Object.assign({},r,{log:Object.assign({},r.log,{l:r.log.l.slice(0,1500),cut:r.log.l.length})})}catch(e){}return r});_lbMem=q.slice(-4);try{localStorage.setItem('owner_lbq2',JSON.stringify(_lbMem))}catch(e){try{localStorage.removeItem('owner_lbq2')}catch(e2){}}}
 /* מקטין יומן לפני שליחה: טביעות המצב נשארות רק בדגימה (גם ביומנים ישנים שממתינים בתור) */
-function lbSlim(log){try{if(!log||!Array.isArray(log.l))return log;let k=0;const l=log.l.map(e=>{const v=e[4];if(!v||typeof v!=='object')return e;const ks=Object.keys(v),fp=ks.some(x=>x.slice(0,3)==='zz_'||x.slice(0,2)==='q_');if(!fp)return e;k++;if(k%4===1)return e;const o={};let n=0;for(const x of ks)if(x.slice(0,3)!=='zz_'&&x.slice(0,2)!=='q_'){o[x]=v[x];n++}const c=e.slice();c[4]=n?o:0;return c});return Object.assign({},log,{l})}catch(e){return log}}
+function lbSlim(log){try{if(!log||!Array.isArray(log.l))return log;let k=0;const l=log.l.map(e=>{const v=e[4];if(!v||typeof v!=='object')return e;const ks=Object.keys(v),fp=ks.some(x=>x.slice(0,3)==='zz_'||x.slice(0,2)==='q_');if(!fp)return e;k++;if(k%4===1||k<=30)return e;/* z132: בתחילת הקריירה שומרים את כל טביעות המצב, כדי שאם השחזור סוטה אפשר יהיה לדעת בדיוק באיזו פעולה */const o={};let n=0;for(const x of ks)if(x.slice(0,3)!=='zz_'&&x.slice(0,2)!=='q_'){o[x]=v[x];n++}const c=e.slice();c[4]=n?o:0;return c});return Object.assign({},log,{l})}catch(e){return log}}
 /* קריירות אתגר שהסתיימו במכשיר הזה, כדי לדעת להגיד "סיימת" גם כשהשרת לא קיבל */
 function chDone(){try{return JSON.parse(localStorage.getItem('owner_chdone'))||{}}catch(e){return{}}}
 function chDoneSet(id,o){try{const m=chDone();m[id]=Object.assign(m[id]||{},o);const ks=Object.keys(m).sort((a,b)=>(m[b].t||0)-(m[a].t||0)).slice(0,12),n={};ks.forEach(k=>n[k]=m[k]);localStorage.setItem('owner_chdone',JSON.stringify(n))}catch(e){}}
@@ -8137,7 +8137,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t&&t.hasAttribute&&t.h
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-sndv')&&M){try{msave()}catch(x){}_sndTap=1;sndWake();try{sndSync()}catch(x){}if(M.sndE&&!M.sndM)SND.play('miniWin',0)}});
 const _drawS=draw;draw=function(){const r=_drawS.apply(this,arguments);try{sndSync();onbShow();sndNotice();verFlush()}catch(e){}return r};
 }catch(e){console.error(e)}
-const BUILD='2026-12-21z131';
+const BUILD='2026-12-21z132';
 
 /* z95: מסך פרופיל ראשון לכל משתמש (פעם אחת): שם, קבוצה אהובה, מוזיקה, סיור. עיצוב בלבד, בלי קשר לחוקי המשחק */
 const ONB_POP=['מכבי חיפה','הפועל באר שבע','מכבי תל אביב'];
