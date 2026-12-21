@@ -646,7 +646,7 @@ input[type=range]{accent-color:#1fae6b}.tabs button{min-height:44px}
 <div id="app"></div>
 <script>
 /* ===== אנטי-רמאות: זמן ואקראיות דטרמיניסטיים + הקלטת פעולות השחקן (כדי שהשרת יוכל לשחזר קריירה ולאמת ניקוד) ===== */
-const AC_GV='b55';
+const AC_GV='b56';
 const _nT=window.setTimeout.bind(window),_nCT=window.clearTimeout.bind(window),_nDn=Date.now.bind(Date),_nRnd=Math.random.bind(Math);
 var AC={Q:[],id:1,L:0,ent:0,last:0,base:_nDn(),E0:_nDn(),nt:0,ntAt:0,prng:null,sp:null,pend:null,rp:0,pf:0,onBegin:null};
 function acReal(){if(AC.hv!=null)return AC.hv;return Math.max(AC.last,_nDn()-AC.base)}
@@ -6176,7 +6176,8 @@ function roll5(){const by=k=>CLUBS.filter(x=>x.pk===k),a=[pk(by('0')),pk(by('1')
 function reroll(){if(rerolls<=0)return;rerolls--;roll5();draw()}
 const TCOL={'ענק':['#e0b045','#241a00'],'גדול':['#3a7bd5','#fff'],'בינוני':['#2e9e5e','#fff'],'קטן':['#d6604b','#fff'],'מועמדת לעלייה':['#19c2a0','#04121a'],'אמצע הלאומית':['#8e54c8','#fff'],'מאבק הישרדות':['#7b8794','#fff'],'מובילת ליגה א׳':['#19c2a0','#04121a'],'אמצע ליגה א׳':['#8e54c8','#fff'],'תחתית ליגה א׳':['#7b8794','#fff'],'ענק רדום':['#b87333','#fff']};
 /* מסלולי קריירה: אורך וקושי נקבעים יחד ונעולים. wa=האצת עולם (התפתחות שחקנים ויריבות, החזר מתקנים), rq=איכות ניהול יריבות, ng=מחיר רכישה, fg=כמה הטעויות כואבות */
-const TRK=[{n:'מהיר',s:10,df:'בינוני',wa:1.6,rq:1.15,rw:1.6,ng:1,fg:1,eu:1.8,sr:1.8,ml:1.6,ic:'⚡'},{n:'בינוני',s:20,df:'קשה',wa:1.45,rq:1.05,rw:1,ng:1,fg:1.1,eu:1.5,sr:1.55,ml:1.45,ic:'⚽'},{n:'אתגר',s:40,df:'קשה מאוד',wa:1,rq:1.1,rw:1,ng:1.04,fg:1.2,eu:1,sr:1,ml:1,ic:'👑'}];
+const TRK=[{n:'מהיר',s:10,df:'בינוני',wa:1.6,rq:1.15,rw:1.6,ng:1,fg:1,eu:1.8,sr:1.8,ml:1.6,ic:'⚡'},{n:'בינוני',s:20,df:'קשה',wa:1.45,rq:1.05,rw:1,ng:1,fg:1.1,eu:1.5,sr:1.55,ml:1.45,ic:'⚽'},{n:'אתגר',s:40,df:'קשה מאוד',wa:1,rq:1.1,rw:1,ng:1.04,fg:1.2,eu:1,sr:1,ml:1,ic:'👑'},
+/* z138: מסלול האתגר היומי, 5 עונות. לא מוצג בבחירת המסלול ובטבלאות */{n:'יומי',s:5,df:'בינוני',wa:1.6,rq:1.15,rw:1.6,ng:1,fg:1,eu:1.8,sr:1.8,ml:1.6,ic:'📅',hid:1}];
 let trkSel=0;
 const trk=()=>S&&S.trk!=null?(TRK[S.trk]||null):null,WA=()=>{const t=trk();return t?t.wa:1},RQ=()=>{const t=trk();return t?t.rq:1},NG=()=>{const t=trk();return t?t.ng:1},fadeM=m=>(S&&S.cont&&S.contFrom!=null)?1+(m-1)*Math.max(0,1-(S.season-S.contFrom)/6):m,EUX=()=>{const t=trk();return t?fadeM(t.eu):1},SRX=()=>{const t=trk();return t?fadeM(t.sr):1},MLX=()=>{const t=trk();return t?t.ml:1},FG=()=>{const t=trk();return t?t.fg:1};
 let trkDone=false;function setTrk(i){trkSel=i;trkDone=true;try{window.scrollTo(0,0)}catch(e){}draw()}function trkBack(){trkDone=false;draw()}
@@ -6190,7 +6191,7 @@ function trkH(){const t=trk();if(!t)return '';if(S.cont)return `<div class="card
  let h=`<div class="card" style="border-right:6px solid ${last?'#e0a800':'#3a7bd5'}"><div class="row"><span>${t.ic} מסלול ${t.n} · קושי ${t.df}</span><b>עונה ${sL(S.season)} מתוך ${t.s}</b></div>${last?'<div style="margin-top:6px"><b>זו העונה האחרונה במסלול.</b> הניקוד שלך נקבע: <b>'+curScore().score.toLocaleString('en-US')+'</b>. '+(chl?'זה סוף האתגר: 40 עונות הן המקסימום, אי אפשר להמשיך מעבר להן והקריירה נגמרת כאן. הציון נשלח לבדיקה בשרת ונכנס לטבלת הקריירות הטובות במשחק.</div><button class="btn p" style="width:100%;margin-top:8px" onclick="nextSeason()">🏁 לסיים את הקריירה ולסכם</button>':'בחרו עכשיו: להמשיך לשחק בלי הגבלה, או לסיים (המועדון יימכר לפי שוויו ותקבלו דירוג בעלים).</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn p" style="flex:1;margin:0" onclick="contPlay()">▶️ להמשיך לשחק</button><button class="btn" style="flex:1;margin:0" onclick="nextSeason()">🏁 למכור ולסיים</button></div>')+'':''}</div>`;
  if(o&&!o.d)h+=`<div class="card" style="border:2px solid #3fd08a"><b>🤝 הצעה למכירת המועדון</b><div class="row"><span>שווי ההצעה</span><b>${fm(o.v)}</b></div><div class="mut" style="font-size:12px">ההצעה מבוססת על הסגל, המתקנים, המוניטין, הקופה, החובות וההישגים. אפשר למכור עכשיו ולסיים את הקריירה, או להמשיך. ${legS().find(x=>x>S.season)?'הצעה נוספת תגיע בעונה '+legS().find(x=>x>S.season)+'.':'זו ההצעה האחרונה לפני סוף המסלול.'}</div><button class="btn p" style="width:100%;margin-top:6px" onclick="legAcc()">למכור ולסיים</button><button class="btn" style="width:100%;margin-top:6px" onclick="legNo()">להמשיך לנהל</button></div>`;
  return h}
-function trkPickH(one){const sh=['קושי בינוני · הכי קצר ומהיר','קושי קשה · מסלול ביניים','קושי קשה מאוד · קצב ריאליסטי'];return `<div class="card">${one?'':'<b>🧭 כמה עונות תשחק?</b>'}<div style="margin-top:6px">`+TRK.map((t,i)=>`<button class="btn ${trkSel===i?'p':''}" style="margin:3px 0" onclick="setTrk(${i})"><b>${t.ic} ${t.s} עונות${i===0?' · מומלץ למתחילים':''}</b><small>${sh[i]}</small></button>`).join('')+`</div><details style="margin-top:6px"><summary class="mut" style="font-size:13px">איך זה עובד?</summary><div class="mut" style="font-size:12px;margin-top:4px">המסלול קובע את אורך הקריירה ואת רמת הקושי, ואי אפשר לשנות אותו אחרי שמתחילים. מסלול קצר מאיץ רק את המועדון שלך (הכנסות אירופה, החזר על הצמיחה, התפתחות שחקנים והיצע כוכבים), והיריבות מתפתחות בקצב רגיל. מעונה 15, כל 5 עונות, יגיעו הצעות לקנות את המועדון. בסוף המסלול של 10 או 20 עונות אפשר לסיים (המועדון נמכר) או להמשיך לשחק בלי הגבלה. במסלול 40 העונות זה הסוף ואי אפשר להמשיך.</div></details></div>`}
+function trkPickH(one){const sh=['קושי בינוני · הכי קצר ומהיר','קושי קשה · מסלול ביניים','קושי קשה מאוד · קצב ריאליסטי'];return `<div class="card">${one?'':'<b>🧭 כמה עונות תשחק?</b>'}<div style="margin-top:6px">`+TRK.map((t,i)=>t.hid?'':`<button class="btn ${trkSel===i?'p':''}" style="margin:3px 0" onclick="setTrk(${i})"><b>${t.ic} ${t.s} עונות${i===0?' · מומלץ למתחילים':''}</b><small>${sh[i]}</small></button>`).join('')+`</div><details style="margin-top:6px"><summary class="mut" style="font-size:13px">איך זה עובד?</summary><div class="mut" style="font-size:12px;margin-top:4px">המסלול קובע את אורך הקריירה ואת רמת הקושי, ואי אפשר לשנות אותו אחרי שמתחילים. מסלול קצר מאיץ רק את המועדון שלך (הכנסות אירופה, החזר על הצמיחה, התפתחות שחקנים והיצע כוכבים), והיריבות מתפתחות בקצב רגיל. מעונה 15, כל 5 עונות, יגיעו הצעות לקנות את המועדון. בסוף המסלול של 10 או 20 עונות אפשר לסיים (המועדון נמכר) או להמשיך לשחק בלי הגבלה. במסלול 40 העונות זה הסוף ואי אפשר להמשיך.</div></details></div>`}
 function clubsH(){if(!trkDone)return `<div style="min-height:62vh;display:flex;flex-direction:column;justify-content:center"><button class="btn sm" style="align-self:flex-start;width:auto;margin:0 0 10px" onclick="toTitle()">⬅ חזרה</button><h1 class="c" style="margin-bottom:4px">כמה עונות תשחק?</h1><p class="mut c" style="margin:0 0 12px">בוחרים את אורך הקריירה, ובמסך הבא את המועדון.</p>${trkPickH(1)}</div>`;if(!pick5)roll5();const LN_={0:'ליגת העל',1:'הליגה הלאומית',2:'ליגה א׳'};
   return '<button class="btn sm" style="width:auto;margin:0 0 8px" onclick="trkBack()">⬅ חזרה</button><button class="btn" style="margin:0 0 8px" onclick="trkBack()"><small>אורך הקריירה: <b>'+TRK[trkSel].s+' עונות</b> · לשינוי לחץ כאן</small></button><h2>🎲 בחר מועדון</h2><p class="mut c" style="margin-bottom:8px">חמישה מועדונים מחפשים בעלים חדש. בחר אחד.</p>'+pick5.map(id=>{const x=CLUBS.find(c=>c.id===id),c=TCOL[x.lb];return `<button class="btn" style="border-right:9px solid ${c[0]};background:linear-gradient(270deg,color-mix(in srgb,${c[0]} 24%,#0d1527),#0d1527)" onclick="start('${x.id}')"><span class="cc"><span>${crest(x.n,34,0,x)}</span><span style="flex:1"><b>${x.n}</b> <span class="tag" style="background:${c[0]};color:${c[1]}">${x.lb}</span><br><span class="mut">${LN_[x.lv]}${x.pk==='2N'?' צפון':x.pk==='2S'?' דרום':''}</span><small>${x.d}</small></span></span></button>`}).join('')+`<button class="btn" style="text-align:center" ${rerolls<=0?'disabled':''} onclick="reroll()">🎲 הצעות אחרות (נותרו ${rerolls})</button><button class="btn" style="text-align:center" onclick="toTitle()">חזרה</button>`}
 const OC=['#3a7bd5','#e08a1e','#8e54c8','#1fa37a'],CLR={m:'#e0a800',f:'#e04a4a',k:'#2e9e5e',s:'#3a7bd5',c:'#8e54c8'},GC={G:'#e0a800',D:'#3a7bd5',M:'#2e9e5e',F:'#e04a4a'};
@@ -7202,7 +7203,7 @@ const HELP=[
 ["🔴","משחקי שיא וקרבות סוף עונה","במחזור האחרון, אם האליפות, העלייה או ההישרדות עדיין פתוחות, תקבל <b>משחק שיא</b> עם טבלה חיה: רואים בזמן אמת אם אתם אלופים, עולים או ניצולים. בליגות הנמוכות <b>העלייה חשובה יותר מהאליפות</b>. גם באירופה: המחזור האחרון של שלב הליגה הופך למשחק שיא רק אם התוצאה שלו עוד יכולה לשנות העפלה או הדחה. את הסיכוי אפשר לשפר בהכנה, אבל המחיר גדל עם גודל המועדון ושוויו. <b>בעיטה חופשית</b> (מיני משחק): 3 שלבים, כיוון, גובה ועוצמה, וצריך 2 שערים מתוך 4. מד העוצמה רציף: ככל שמתרחקים מהמרכז הירוק, הכדור יורד או מתרומם יותר. השוער שולט בחצי שלו, אז בועטים מעל החומה לפינה הרחוקה. רוח חזקה מזיזה את הכדור הרבה (מוצגים מספר הרוח והכיוון, 6 שמאלה או 2 ימינה לדוגמה)."],
 ["🟥","כרטיס אדום והשעיות","אדום נדיר יותר, ומופיע בשידור כבאנר בולט. שחקן שהורחק <b>מפספס את המשחק הבא במסגרת שלו</b>: השעיה מקומית חלה רק על משחקי הליגה והגביע, והשעיה אירופית רק על משחקי אירופה. שחקן מושעה לא נכלל בהרכב, ומי שמושעה מופיע בכותרת המשחק."],
 ["🌍","אירופה: מוקדמות ודירוג","המוקדמות והפלייאוף הם <b>בית וחוץ</b>, כמו בנוקאאוט. הגומלין לא תמיד מגיע מיד: לפעמים יש ביניהם משחק אחר או מחזורי ליגה. <b>זכייה של קבוצה ישראלית בגביע אירופי</b> מעלה את דירוג הליגה ל־5 עונות: האלופה מתחילה ישר בפלייאוף של ליגת האלופות. בשלב הליגה היריבות מוגרלות מארבע קדרות כוח, שתיים מכל קדרה, כך שהלוח מאוזן. גם המחזור האחרון מוגרל לבית או לחוץ. במשחק שקובע לאן ממשיכים, כתוב מה קורה למנצחת ולמפסידה."],
-["⏱️","תוספת זמן","תוספת הזמן בסוף המשחק משתנה: משחק צמוד שמכריע אליפות, עלייה, הישרדות או העפלה מקבל תוספת ארוכה (עד 10 דקות ויותר), ומשחק שכבר הוכרע מקבל תוספת קצרה. מהדקה 90 כמות התוספת מופיעה באדום מעל השעון. בקרב אליפות, עלייה או הישרדות ובגמרים, הדקות 80–90 רצות לאט פי 2 ותוספת הזמן לאט פי 3 (בהארכה: הדקות 111–120 לאט פי 2 והתוספת שאחרי 120 לאט פי 3). תוספת זמן יש גם בסוף המחצית הראשונה ובהארכה אחרי 105 ואחרי 120. התוספת נבנית ממה שקרה: בסיס קטן (בערך דקה במחצית ו־3 בסוף), ועוד זמן על גולים, בדיקות VAR, אדומים ופציעות, ומעט במשחק מכריע. בבדיקת VAR נבדקים רק נבדלים צמודים. במסירה לחלוץ אין צבע שמסגיר אם המסירה תעבור, בנגיחה מקרן הכדור נבעט מפינת קו השער (פעם מימין ופעם משמאל) ונבעט ברגע שעוצרים את השחקן. בזמן שהכדור באוויר המחוג קפוא לרגע, והכדור מגיע לגובה הראש בדיוק כשהמחוג באמצע הקשת הירוקה. מי שלא קופץ בזמן מפספס, והכדור עף הלאה, וגול במשחק המקביל עוצר את השידור לרגע ומראה איך המצב השתנה. בנוקאאוט נספרת התמונה המלאה: בגומלין חשוב הסיכום של שני המשחקים, לא התוצאה במשחק לבד. <b>z114:</b> הדחה מאירופה מוכרזת בהודעה רשמית (שלב, יריבה ותוצאה), וגם הדחה במוקדמות שהעבירה אתכם למפעל נמוך יותר מופיעה בסיכום העונה. סקאוט אירופי מגיע רק לשחקן צעיר (עד 26). באירוע החבר של החלוץ, הכוכב באמת מוריד 10% מהשכר. באתגר היומי: אם סיימתם בטופ 5 תקבלו הודעה למחרת, וקריירה יומית נכנסת גם לטופ 10 של 20 עונות."],
+["⏱️","תוספת זמן","תוספת הזמן בסוף המשחק משתנה: משחק צמוד שמכריע אליפות, עלייה, הישרדות או העפלה מקבל תוספת ארוכה (עד 10 דקות ויותר), ומשחק שכבר הוכרע מקבל תוספת קצרה. מהדקה 90 כמות התוספת מופיעה באדום מעל השעון. בקרב אליפות, עלייה או הישרדות ובגמרים, הדקות 80–90 רצות לאט פי 2 ותוספת הזמן לאט פי 3 (בהארכה: הדקות 111–120 לאט פי 2 והתוספת שאחרי 120 לאט פי 3). תוספת זמן יש גם בסוף המחצית הראשונה ובהארכה אחרי 105 ואחרי 120. התוספת נבנית ממה שקרה: בסיס קטן (בערך דקה במחצית ו־3 בסוף), ועוד זמן על גולים, בדיקות VAR, אדומים ופציעות, ומעט במשחק מכריע. בבדיקת VAR נבדקים רק נבדלים צמודים. במסירה לחלוץ אין צבע שמסגיר אם המסירה תעבור, בנגיחה מקרן הכדור נבעט מפינת קו השער (פעם מימין ופעם משמאל) ונבעט ברגע שעוצרים את השחקן. בזמן שהכדור באוויר המחוג קפוא לרגע, והכדור מגיע לגובה הראש בדיוק כשהמחוג באמצע הקשת הירוקה. מי שלא קופץ בזמן מפספס, והכדור עף הלאה, וגול במשחק המקביל עוצר את השידור לרגע ומראה איך המצב השתנה. בנוקאאוט נספרת התמונה המלאה: בגומלין חשוב הסיכום של שני המשחקים, לא התוצאה במשחק לבד. <b>z114:</b> הדחה מאירופה מוכרזת בהודעה רשמית (שלב, יריבה ותוצאה), וגם הדחה במוקדמות שהעבירה אתכם למפעל נמוך יותר מופיעה בסיכום העונה. סקאוט אירופי מגיע רק לשחקן צעיר (עד 26). באירוע החבר של החלוץ, הכוכב באמת מוריד 10% מהשכר. באתגר היומי (5 עונות): אם סיימתם בטופ 5 תקבלו הודעה למחרת."],
 ["📺","משחק שיא חי","כל משחק שיא (גמר, דרבי, אירופה, גביע, המחזור האחרון באליפות או באירופה) מתנהל בשידור חי עם מומנטום וסטטיסטיקות. <b>ההארכה ממשיכה את אותו שידור</b>: 30 דקות, ואם צריך פנדלים. גול הוא שיא חד בגרף המומנטום והכדור על קצהו. בגומלין רואים בכל רגע את תוצאת המשחק הראשון ואת הסיכום. <b>בעיטה חופשית, פנדל או קרן שלא בחרת בהם</b> מוצגים מונפשים, בצבעי הקיט של הקבוצות. <b>בפנדל נגדנו אתה השוער</b>: סופרים 3, 2, 1 וגוררים את הכפפות באצבע. כרטיס אדום מופיע בשידור כ״ב־10 שחקנים״. לחיצה על כל שם שחקן פותחת את הכרטיס שלו.<br><b>z89:</b> בסוף קרב אליפות/עלייה/הישרדות נשמע צליל שמחה אם הצלחתם ושער יריב אם לא. הפסקת בדיקת VAR מגיעה אחרי השער על הלוח. עזבתם את האתר באמצע משחק חי: המשחק והמוזיקה עוצרים וממשיכים כשחוזרים. בשוויון נקודות כתוב לפי מה מכריעים (הפרש שערים, תוצאות ישירות וכו'). מעל הלוח מופיע הכושר שלכם ב־5 משחקים. עלייה או ירידה מוכרזות במסך מלא. המאמן מתחשב בטבלה החיה ובסיכום שני המשחקים, ופנדל שלכם נראה מאחורי השוער.<br><b>z90:</b> בגומלין מוצג המשחק הראשון והסיכום פעם אחת. בפנדל נגדנו העיגול סביב הכפפות קטן יותר, ובבעיטה חופשית בשידור המהירות נמוכה ב־5%. קורה ומשקוף מונפשים: הבזק בפגיעה, ואז הכדור נכנס או קופץ החוצה. במסירה לחלוץ רואים מי מוסר ומי מסיים. בסוף קרב אליפות, עלייה, הישרדות או שלב הליגה באירופה מופיע כרטיס באמצע המסך עם X והמשך: עליתם לשמינית, לפלייאוף, הודחתם וכו׳. בבדיקת VAR ההחלטה נחשפת רק בסוף ההדמיות. <b>z105:</b> במיני־משחק הנבדל לחיצה על המסך מקדמת שלב: בזמן ההתקפה קופצת לרגע המסירה, אחרי ההחלטה מראה את ההדמיה הבאה, ובמסך התשובה עוברת למשחק הבא. נבדל בחצי המגרש שלכם עובר ישר לתשובה. \"הטבלה המלאה\" במשחק אליפות ממשיכה את אותה טבלה. מינוס ופלוס תמיד משמאל למספר, ומינוס אמיתי (−) שונה ממקף. בטבלת 10/20/40 עונות הקריירה נספרת רק במסלול שבחרתם. כרטיס קבוצה מציג רק ממוצע הרכב, ושורת עונה אחת בכל מקרה. בתוכנית יציאות אפשר לחזור ממכירה להשאלה. אופציה בלי כסף לא ניתנת לבחירה, וקנייה בשוק לא מקפיצה את הגלילה. הקופה קפואה מהשריקה עד ״לסיכום המשחק״, גם כשמתערבים במשחק. ״דלג לסיום״ מגיע ישר לדקה 90 בלי לעצור. בפנדל נגדך כשאתה השוער, הכפפות זזות רק בגרירה. בגומלין, שורת הגומלין נשארת מתחת לתוצאה כל המשחק."],
 ["📈","פוטנציאל לפי ביצועים","הפוטנציאל של שחקן לא מצטמצם רק עם הגיל: שחקן שמתפתח ועומד בציפיות שומר עליו ולפעמים מעלה אותו (גם בגיל מאוחר, נדיר), ושחקן שלא עומד בציפיות מאבד אותו מהר. אין תקרה קשיחה."],
 ["🧑‍🏫","מאמנים משתנים","גם המאמנים האמיתיים בשוק משתנים משנה לשנה: צעירים מתקדמים לכיוון הפוטנציאל, באמצע הקריירה הרמה יציבה עם תנודות, ואחרי גיל 60 בערך יורדים. לפעמים יש קפיצה או נפילה גדולה. אלונסו בעונה 10 הוא לא אלונסו של עונה 1."],
@@ -7505,6 +7506,91 @@ const _draw0=draw;draw=function(){try{if(window._pr&&(view!=='mg'||!mg))prAbort(
 
 /* מעקב שלבים (Google Analytics) */
 const ga=(n,p)=>{try{gtag('event',n,p||{})}catch(e){}};
+/* z138: אירועי Google Analytics נוספים (שקופים למשחק ולשחזור) */
+
+const gaOK=()=>{try{return typeof gtag==='function'&&!(typeof AC!=='undefined'&&AC.rp)&&!window._pr}catch(e){return false}};
+const gaE=(n,p)=>{if(!gaOK())return;try{gtag('event',n,Object.assign(gaCtx(),p||{}))}catch(e){}};
+/* הקשר שמצורף לכל אירוע: רק קריאה */
+const gaCtx=()=>{try{if(typeof S==='undefined'||!S||!S.club)return{};return{season:S.season|0,league:S.lv,club:String(S.club),career_kind:(S.ac&&S.ac.ch&&S.ac.ch.k)||'free',career_length:(S.trk!=null&&TRK[S.trk])?TRK[S.trk].s:0}}catch(e){return{}}};
+/* "פעם אחת למכשיר" – ב-localStorage, לא ב-S */
+const gaOnce=k=>{try{const kk='owner_ga_'+k;if(localStorage.getItem(kk))return false;localStorage.setItem(kk,String(_nDn()));return true}catch(e){return false}};
+/* עוטף פונקציה גלובלית בבטחה. before רץ לפני ומחזיר "תמונה" קטנה, after מקבל אותה + התוצאה */
+const gaWrap=(name,before,after)=>{try{const f=window[name];if(typeof f!=='function'||f.__ga)return;const w=function(){let snap=null;try{snap=before?before.apply(this,arguments):null}catch(e){}const r=f.apply(this,arguments);try{if(after){if(r&&typeof r.then==='function')r.then(v=>{try{after(snap,arguments,v)}catch(e){}},()=>{});else after(snap,arguments,r)}}catch(e){}return r};w.__ga=1;window[name]=w}catch(e){}};
+/* הערה: ב-owner.html הפונקציות מוגדרות כ-function declarations ברמת הסקריפט, ולכן הן window[name].
+   העטיפות הקיימות בקוד (endSeason=function...) עושות אותו דבר. אם פונקציה מסוימת מוגדרת עם const – להשתמש
+   באותה תבנית כמו בקוד הקיים: try{const _x=fn;fn=function(){...}}catch(e){} */
+
+/* ---------- 0. זהות משותפת ל-GA ול-Supabase (כדי לחבר דוחות) + מאפייני משתמש ---------- */
+try{let n=0;const iv=setInterval(()=>{n++;try{if(typeof _cl!=='undefined'&&_cl&&_cl.uid){clearInterval(iv);gtag('set',{user_id:_cl.uid});gtag('set','user_properties',{careers_done:(M.hof||[]).length,onboarded:M.onb?1:0,has_name:localStorage.getItem('owner_name')?1:0,build:String(typeof BUILD!=='undefined'?BUILD:'')})}}catch(e){}if(n>40)clearInterval(iv)},1500)}catch(e){}
+/* setInterval כאן הוא של הדפדפן ולא gI של המשחק – לא נכנס לתור הזמנים של השחזור */
+
+/* ---------- 1. כניסה ראשונה והדרכה ---------- */
+gaWrap('onbShow',()=>!!document.getElementById('onb'),(had)=>{if(!had&&document.getElementById('onb'))gaE('onboarding_shown')});
+gaWrap('onbDone',function(skip){const o=window._onb||{};return{skip:skip?1:0,tour:o.tour?1:0,name:o.n?1:0,crest:o.cr?1:0}},s=>{if(s)gaE('onboarding_done',{skipped:s.skip,tour_on:s.tour,has_name:s.name,has_crest:s.crest})});
+gaWrap('tutGo',()=>({k:TU&&TU.key,i:TU&&TU.i}),(s)=>{if(s&&s.k&&TU)gaE('tutorial_step',{tut:s.k,step:TU.i})});
+gaWrap('tutClose',function(seen){return{k:TU&&TU.key,i:TU?TU.i:-1,n:(TU&&TUT[TU.key])?TUT[TU.key].length:0,seen:seen?1:0}},s=>{if(s&&s.k)gaE('tutorial_close',{tut:s.k,step:s.i,steps:s.n,completed:s.seen})});
+
+/* ---------- 2. התחלת קריירה (מעבר ל-start_game הקיים, עם פרמטרים) ---------- */
+gaWrap('start',null,()=>{try{const careers=(M.hof||[]).length;gaE('career_start',{career_no:careers+1,first_career:careers===0?1:0});if(gaOnce('first_career'))gaE('first_career_start')}catch(e){}});
+gaWrap('seasonGo',null,()=>{try{if(S&&S.club)gaE('season_start')}catch(e){}});
+/* הערה: seasonGo עשוי להיקרא יותר מפעם אחת בעונה (hold). בדוחות לספור unique לפי club+season, או להוסיף דגל ב-sessionStorage */
+
+/* ---------- 3. משחקים ---------- */
+gaWrap('matchDone',()=>{try{const m=S&&S.mt;return m?{kind:String(m.kind||''),live:m.lv?1:0}:null}catch(e){return null}},s=>{if(!s)return;gaE('match_complete',s);if(gaOnce('first_match'))gaE('first_match_complete',s)});
+gaWrap('lvStart',function(m){try{return{kind:String(m&&m.kind||'')}}catch(e){return null}},s=>{if(!s)return;gaE('live_match_start',s);if(gaOnce('first_live'))gaE('first_live_match',s)});
+gaWrap('lvDone',()=>{try{return LV&&LV.done?null:{kind:String(S&&S.mt&&S.mt.kind||'')}}catch(e){return null}},s=>{if(s)gaE('live_match_end',s)});
+
+/* ---------- 4. מיני־משחקים ---------- */
+gaWrap('startMG',()=>mg,(m0)=>{try{if(mg&&mg!==m0)gaE('minigame_start',{mg_type:String(mg.t||''),source:'sponsor'})}catch(e){}});
+gaWrap('mgEnd',function(win){try{if(!mg||mg.prac)return null;return{mg_type:String(mg.t||''),source:mg.lv?'live':mg.pso?'penalties':mg.auto?'auto':'sponsor',win:win?1:0}}catch(e){return null}},s=>{if(!s)return;gaE('minigame_end',s);if(s.win&&gaOnce('first_mg_win'))gaE('first_minigame_win',{mg_type:s.mg_type})});
+
+/* ---------- 5. העברות ---------- */
+gaWrap('doBuy',function(mode){try{const p=S.market[S.buyK]&&S.market[S.buyK][S.buyI];return{n:S.ro.length,mode:String(mode||'buy'),age:p&&p.a|0,lvl:p&&Math.round(p.s||0)}}catch(e){return null}},s=>{try{if(s&&S.ro.length>s.n){gaE('transfer_buy',{mode:s.mode,player_age:s.age,player_level:s.lvl});if(gaOnce('first_buy'))gaE('first_transfer')}}catch(e){}});
+/* מכירות כבר נמדדות דרך decision_made (transfer_offer). אם רוצים אירוע נפרד – לעטוף sellTo/accInc באותה תבנית */
+
+/* ---------- 6. ניווט: לשוניות, עזרה, דירוג, היכל ---------- */
+gaWrap('setView',()=>view,(v0,args)=>{const v=args[0];if(v&&v!==v0)gaE('tab_view',{tab:String(v)})});
+gaWrap('help',null,(s,args)=>{if(args[0]!=null)gaE('help_open',{topic:String(args[0]).slice(0,30)})});
+gaWrap('lbTab',null,(s,args)=>gaE('leaderboard_tab',{lb_tab:String(args[0])}));
+
+/* ---------- 7. שיתוף (שם האירוע 'share' הוא אירוע מומלץ של GA4) ---------- */
+gaWrap('shareCard',null,(s,args)=>gaE('share',{content_type:String(args[0]||'card'),method:navigator.share?'native':'download'}));
+gaWrap('hofShare',null,()=>gaE('share',{content_type:'hof',method:navigator.share?'native':'download'}));
+gaWrap('pShare',null,()=>gaE('share',{content_type:'player',method:navigator.share?'native':'download'}));
+gaWrap('duelShare',null,()=>gaE('share',{content_type:'duel_code',method:navigator.share?'native':'clipboard'}));
+
+/* ---------- 8. אתגר יומי ואתגר חבר ---------- */
+gaWrap('dayStart',null,()=>{try{const D=window._ch||{};gaE('daily_enter',{ok:D.ready?1:0,already:/כבר שיחקת/.test(D.msg||'')?1:0})}catch(e){}});
+gaWrap('duelCreate',function(tr){return{tr:tr===0?0:1}},s=>{try{const D=window._du||{};gaE('duel_create',{duel_track:s.tr,ok:D.cur&&D.cur.code&&!D.msg?1:0})}catch(e){}});
+gaWrap('duelJoin',null,()=>{try{const D=window._du||{};gaE('duel_join',{ok:D.cur&&D.cur.code&&!D.msg?1:0})}catch(e){}});
+
+/* ---------- 9. הישגים, עדכון גרסה, משוב, שגיאות ---------- */
+gaWrap('achCheck',()=>Object.keys(M.ach||{}).length,(n0)=>{try{const ks=Object.keys(M.ach||{});if(ks.length>n0)ks.slice(n0).forEach(id=>gaE('achievement_unlock',{achievement_id:id}))}catch(e){}});
+gaWrap('verShow',null,()=>gaE('update_prompt'));
+gaWrap('fbSend',null,()=>gaE('feedback_send'));
+try{window.addEventListener('error',e=>{try{if(gaOnce('err_'+String(e.message).slice(0,40)))gaE('js_error',{msg:String(e.message||'').slice(0,100),line:e.lineno|0})}catch(_){}})}catch(e){}
+
+/* ---------- 10. מקור הגעה (לקמפיינים, טיקטוק, וואטסאפ) ----------
+   GA קורא utm_source/utm_medium/utm_campaign מה-URL לבד. רק צריך שהקישורים שמפרסמים יכילו אותם, למשל:
+   https://footballowneril.github.io/?utm_source=tiktok&utm_medium=video&utm_campaign=promo_dec
+   https://footballowneril.github.io/?utm_source=whatsapp&utm_medium=duel&utm_campaign=duel_share
+   (בקוד duelShare: להוסיף ?utm_source=whatsapp&utm_medium=duel&duel=CODE לקישור – ראו המלצה בדוח) */
+
+/* ---------- 11. תיקון קטן מומלץ לקוד הקיים (לא חובה) ----------
+   א. finished_N_seasons יוצר 12 שמות אירועים שונים. עדיף אירוע אחד:
+        ga('season_milestone',{season:n,league:S.lv,club:S.club})
+      (להשאיר את הישן כמה שבועות במקביל כדי לא לשבור דוחות).
+   ב. S.gaM נכתב לתוך מצב הקריירה (S) ונשמר בשמירה ובענן. זה לא משנה תוצאות, אבל זה מערבב אנליטיקס במצב המשחק.
+      עדיף: localStorage 'owner_ga_m_'+S.hofId/club – כמו gaOnce למעלה. אם משנים – לשמור תאימות (לקרוא גם S.gaM הישן).
+   ג. session_exit משתמש ב-gNow() (שעון המשחק). עדיף _nDn() – שעון הדפדפן – כדי שלא תהיה שום תלות בשעון השחזור.
+   ד. ב-ga הקיים להוסיף את אותה בדיקה: if(AC.rp)return; */
+
+/* ---------- רישום ב-GA (פעם אחת, ב-Admin > Custom definitions > Create custom dimension, Event scope) ----------
+   season, league, club, career_kind, career_length, tab, mg_type, source, win, kind, live, content_type,
+   tut, step, completed, skipped, achievement_id, mode, fate, screen, decision_type, option_id
+   ומדדים (Custom metric): player_age, player_level, risk_pct.
+   ב-Admin > Events: לסמן כ-Key events: first_career_start, first_match_complete, season_end, career_end, share, duel_create, daily_enter. */
+
 try{const _es=endSeason;endSeason=function(){try{ga('season_end',{season:S.season,league:S.lv})}catch(e){}return _es.apply(this,arguments)}}catch(e){}
 /* אבני דרך בקריירה (Google Analytics): כמה עונות משתמשים מסיימים, וגם אליפויות, עליות וירידות. כל אבן דרך נשלחת פעם אחת לקריירה */
 const GAM=[1,2,3,5,7,10,15,20,25,30,40,50];
@@ -7738,7 +7824,7 @@ function lbxCopy(){const t=document.getElementById('lbxt');if(!t)return;t.focus(
 function lbxH(){return lbxOn?'<div class="card c" style="margin-bottom:90px"><div class="mut" style="font-size:12px;margin-bottom:6px">נתוני הקריירות השמורים במכשיר הזה</div><textarea id="lbxt" readonly rows="6" style="width:100%;direction:ltr;font-size:11px;background:#0b1424;color:#cfe;border:1px solid #2a3a58;border-radius:10px;padding:6px" onfocus="this.select()">'+esc(lbxData())+'</textarea><button id="lbxb" class="btn sm" style="width:auto;margin:8px auto 0" onclick="lbxCopy()">העתק</button> <button class="btn sm" style="width:auto;margin:8px auto 0" onclick="lbxTog()">סגור</button></div>':'<div class="c" style="margin-bottom:90px"><a class="mut" style="font-size:12px;text-decoration:underline;cursor:pointer" onclick="lbxTog()">ייצוא הקריירות השמורות במכשיר</a></div>'}
 function lbH(){
   const L=window._lb||{},own=new Set(L.own||[]);
-  let h=`<div class="cc" style="margin-top:8px"><button class="btn sm" onclick="setView('home')">⬅ חזרה</button><h2 style="margin:0">🌍 טופ 10 קריירות</h2></div>${window._noTrk?'':`<div style="display:flex;gap:6px;margin:8px 0">${TRK.map((t,k)=>`<button class="btn sm${(L.tk==null?1:L.tk)===k?' p':''}" style="flex:1" onclick="lbTab(${k})">${t.ic} ${t.s} עונות</button>`).join('')}</div>`}<p class="mut" style="font-size:12px">הקריירות הכי טובות במשחק, לפי ציון קריירה, בנפרד לכל אורך קריירה. קריירות נבדקות בשרת לפני שהן נראות לשאר השחקנים. הקריירה שלך מופיעה כאן מיד עם הסימון ⏳, ואחרי האימות (בדרך כלל כדקה-שתיים) היא נכנסת רשמית.</p>`+lbNameH();
+  let h=`<div class="cc" style="margin-top:8px"><button class="btn sm" onclick="setView('home')">⬅ חזרה</button><h2 style="margin:0">🌍 טופ 10 קריירות</h2></div>${window._noTrk?'':`<div style="display:flex;gap:6px;margin:8px 0">${TRK.map((t,k)=>t.hid?'':`<button class="btn sm${(L.tk==null?1:L.tk)===k?' p':''}" style="flex:1" onclick="lbTab(${k})">${t.ic} ${t.s} עונות</button>`).join('')}</div>`}<p class="mut" style="font-size:12px">הקריירות הכי טובות במשחק, לפי ציון קריירה, בנפרד לכל אורך קריירה. קריירות נבדקות בשרת לפני שהן נראות לשאר השחקנים. הקריירה שלך מופיעה כאן מיד עם הסימון ⏳, ואחרי האימות (בדרך כלל כדקה-שתיים) היא נכנסת רשמית.</p>`+lbNameH();
   if(!_clEn)return h+'<div class="card mut c">הדירוג לא זמין כרגע.</div>';
   if(!L.rows){
     if(L.err)return h+'<div class="card mut c">לא הצלחנו לטעון את הדירוג. בדוק חיבור ונסה שוב.</div><button class="btn sm" style="text-align:center" onclick="lbLoad()">🔄 נסה שוב</button>';
@@ -7775,7 +7861,7 @@ function homeCh(){
   const D=window._ch||{},I=D.info;let sd=I&&I.seed!=null?I.seed:null;if(sd==null){try{const q=JSON.parse(localStorage.getItem('owner_dayc')||'null'),td=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Jerusalem'});if(q&&String(q.d).slice(0,10)===td)sd=q.s}catch(e){}}const C=sd!=null?CLUBS.find(x=>x.id===acChClubId(sd)):null;
   let st='';const yw=D.yw;
   if(I)st=(yw&&yw.rank===1?'🏆 ניצחת אתמול · ':'')+(I.played?(I.my_status==='verified'?'✅ שיחקת · ציון '+(Number(I.my_score)||0):I.my_status==='pending'?'⏳ שיחקת · ממתין לאימות':I.my_status==='rejected'?'❌ לא עבר אימות':I.my_status==='review'?'🔍 בבדיקה · הקריירה שמורה':'▶ הקריירה בתהליך'):'🎯 עוד לא שיחקת היום');
-  const dd=new Date().toLocaleDateString('he-IL',{timeZone:'Asia/Jerusalem',day:'numeric',month:'long'});return `<button class="hrw hd" onclick="dayOpen()"><div class="hcr">${C?crest(C.n,44,0,C):NI_('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',34)}</div><div class="hct"><div class="tag tg1">האתגר היומי, ${dd}</div><div class="nm">${C?esc(C.n):'מועדון חדש בכל יום'}</div><div class="sub">${C?esc(C.lb)+'. ':''}20 עונות, ניסיון אחד, אותו מועדון לכולם</div>${st?`<span class="hst">${st}</span>`:''}</div><span class="go">‹</span></button><button class="hrw hf" onclick="duelOpen()"><div class="hcr"><span class="vsb">VS</span></div><div class="hct"><div class="tag tg2">אתגר נגד חבר</div><div class="nm">מי הבעלים הטוב יותר?</div><div class="sub">אותו מועדון לשניכם. הציון הגבוה מנצח.</div></div><span class="go">‹</span></button>`;
+  const dd=new Date().toLocaleDateString('he-IL',{timeZone:'Asia/Jerusalem',day:'numeric',month:'long'});return `<button class="hrw hd" onclick="dayOpen()"><div class="hcr">${C?crest(C.n,44,0,C):NI_('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',34)}</div><div class="hct"><div class="tag tg1">האתגר היומי, ${dd}</div><div class="nm">${C?esc(C.n):'מועדון חדש בכל יום'}</div><div class="sub">${C?esc(C.lb)+'. ':''}5 עונות, ניסיון אחד, אותו מועדון לכולם</div>${st?`<span class="hst">${st}</span>`:''}</div><span class="go">‹</span></button><button class="hrw hf" onclick="duelOpen()"><div class="hcr"><span class="vsb">VS</span></div><div class="hct"><div class="tag tg2">אתגר נגד חבר</div><div class="nm">מי הבעלים הטוב יותר?</div><div class="sub">אותו מועדון לשניכם. הציון הגבוה מנצח.</div></div><span class="go">‹</span></button>`;
 }
 /* z114: תוצאת האתגר של אתמול: אם סיימת בטופ 5 (ובמיוחד במקום הראשון), מופיעה הודעה למחרת */
 async function dayYest(){const D=window._ch=window._ch||{};if(D.yl||!_cl)return;D.yl=1;try{const td=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Jerusalem'}),y=new Date(new Date(td+'T12:00:00Z').getTime()-864e5).toISOString().slice(0,10);const t=await _cl.c.rpc('daily_top5',{p_day:y});const me=(t.data||[]).find(r=>r.mine);D.yw=me?{rank:me.rank,score:me.score,day:y}:null;
@@ -7808,7 +7894,7 @@ async function dayStart(){
   try{
     const {data,error}=await _cl.c.rpc('start_daily',{p_ver:AC_GV});
     if(error||!data||!data[0])throw error||new Error('x');
-    const r=data[0];AC.chp={id:r.run_id,seed:r.seed,club:acChClubId(r.seed),tr:1,kind:'daily'};chpSave();D.ready=AC.chp.club;
+    const r=data[0];AC.chp={id:r.run_id,seed:r.seed,club:acChClubId(r.seed),tr:3,kind:'daily'};chpSave();D.ready=AC.chp.club;
   }catch(e){D.msg=/already played/.test(String(e&&e.message))?'כבר שיחקת באתגר של היום. חזור מחר.':'לא הצלחנו להתחיל. נסה שוב.'}
   D.busy=0;if(view==='ch')draw();
 }
@@ -7821,7 +7907,7 @@ function dayH(){
   const dp=AC.chp&&AC.chp.kind==='daily'&&!S?AC.chp:null;
   const club=D.ready||(dp&&dp.club)||(I.seed!=null?acChClubId(I.seed):null);
   if(club)h+=chHero(club,'המועדון של היום · זהה לכל השחקנים');
-  h+='<div class="card"><b>החוקים</b><ul class="rules"><li>כל השחקנים מקבלים היום את אותו מועדון ואותה נקודת פתיחה</li><li>20 עונות, וניסיון אחד בלבד. הקריירה נגמרת בסופן ולא ניתן להמשיך</li><li>הציון הוא ציון הקריירה, והוא נבדק בשרת (לוקח כמה דקות)</li><li>האתגר מתחלף כל יום בחצות, לפי שעון ישראל</li></ul></div>'+chWarn();
+  h+='<div class="card"><b>החוקים</b><ul class="rules"><li>כל השחקנים מקבלים היום את אותו מועדון ואותה נקודת פתיחה</li><li>5 עונות, וניסיון אחד בלבד. הקריירה נגמרת בסופן ולא ניתן להמשיך</li><li>הציון הוא ציון הקריירה, והוא נבדק בשרת (לוקח כמה דקות)</li><li>האתגר מתחלף כל יום בחצות, לפי שעון ישראל</li></ul></div>'+chWarn();
   const dlx=I.played&&I.my_status==='open'?chDoneFind('daily',String(I.day||'').slice(0,10)):null;
   if(dlx)h+=chLostH(dlx);
   else if(I.played)h+=`<div class="card c" style="border-color:#3fd08a">שיחקת היום · ${chSt(I.my_status,I.my_score)}${I.my_status==='open'&&!dp?'<div class="mut" style="font-size:12px">הקריירה עדיין בתהליך. אפשר להמשיך אותה דרך "המשך".</div>':''}${I.my_status==='pending'?'<div class="mut" style="font-size:12px;margin-top:4px">הקריירה נשלחה לשרת. הציון יופיע כאן אוטומטית כשהאימות יסתיים.</div>':''}</div>`;
@@ -7885,7 +7971,7 @@ async function duelJoin(code){
 }
 async function duelShare(){
   const D=window._du;if(!D||!D.cur)return;
-  const t='בוא נשחק אתגר ב"בעלים"! הקוד: '+D.cur.code+'\nhttps://footballowneril.github.io/';
+  const t='בוא נשחק דו־קרב ב״בעלים״! לחץ על הקישור והצטרף (הקוד: '+D.cur.code+')\nhttps://footballowneril.github.io/?utm_source=whatsapp&utm_medium=duel&duel='+D.cur.code;
   try{if(navigator.share){await navigator.share({text:t});return}}catch(e){}
   try{await navigator.clipboard.writeText(t);D.copied=1;draw()}catch(e){}
 }
@@ -7920,7 +8006,7 @@ function duelH(){
   }
   h+='<div class="card"><b>איך זה עובד</b><div class="stp"><i>1</i><span>לוחצים על "צור אתגר חדש" ומקבלים קוד בן 6 תווים</span></div><div class="stp"><i>2</i><span>שולחים את הקוד לחבר</span></div><div class="stp"><i>3</i><span>החבר מזין את הקוד למטה ולוחץ "הצטרף"</span></div><div class="stp"><i>4</i><span>כל אחד משחק לבד, מתי שנוח לו. שניכם מנהלים את אותו מועדון, מאותה נקודת פתיחה</span></div><div class="stp"><i>5</i><span>כשהשרת מאמת את שני הציונים, רואים מי ניצח</span></div></div><div class="card"><b>החוקים</b>'+duRules()+'</div>'+chWarn();
   h+=`<div class="card"><b>כמה עונות?</b><div class="mut" style="font-size:12px;margin:2px 0 6px">היוצר בוחר, והחבר משחק את אותו אורך. הקריירה נגמרת בסוף העונות ולא ניתן להמשיך, והציון נכנס לטבלת הקריירות הטובות.</div><div class="cc" style="gap:8px"><button class="btn p" style="margin:0" onclick="duelCreate(0)">${D.busy?'רגע…':'⚡ 10 עונות · קצר'}</button><button class="btn p" style="margin:0" onclick="duelCreate(1)">${D.busy?'רגע…':'⚽ 20 עונות · מלא'}</button></div></div>`;
-  h+=`<div class="card"><div style="font-size:15px;font-weight:600;margin-bottom:6px">יש לך קוד מחבר?</div><div class="cc" style="gap:8px"><input id="duc" maxlength="6" placeholder="XXXXXX" autocapitalize="characters" style="flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--bd);background:#08101f;color:var(--tx);font:inherit;font-size:20px;letter-spacing:4px;text-align:center;box-sizing:border-box;direction:ltr;text-transform:uppercase"><button class="btn sm" style="width:auto;margin:0;padding:10px 14px" onclick="duelJoin()">הצטרף</button></div></div>`;
+  h+=`<div class="card"><div style="font-size:15px;font-weight:600;margin-bottom:6px">יש לך קוד מחבר?</div><div class="cc" style="gap:8px"><input id="duc" maxlength="6" placeholder="XXXXXX" value="${esc(D.pre||'')}" autocapitalize="characters" style="flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--bd);background:#08101f;color:var(--tx);font:inherit;font-size:20px;letter-spacing:4px;text-align:center;box-sizing:border-box;direction:ltr;text-transform:uppercase"><button class="btn sm" style="width:auto;margin:0;padding:10px 14px" onclick="duelJoin()">הצטרף</button></div></div>`;
   if(D.msg)h+=`<div class="card c" style="border-color:#e0b045">${esc(D.msg)}</div>`;
   if(D.err)h+='<div class="card mut c">לא הצלחנו לטעון את האתגרים שלך.</div>';
   else if(D.loading&&!D.rows)h+='<div class="card mut c">טוען…</div>';
@@ -8159,9 +8245,9 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.hasAttribute&&t.
 /* z133: גרש וגרשיים עבריים בטקסט שמוצג (רק בטקסט, לא בקוד או בתכונות). תצוגה בלבד */
 function hebQ(root){try{const W=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);let n;const HB=/[\u05D0-\u05EA]/;while(n=W.nextNode()){const v=n.nodeValue;if(!v||(v.indexOf("'")<0&&v.indexOf('"')<0&&v.indexOf('\u2019')<0&&v.indexOf('\u201C')<0&&v.indexOf('\u201D')<0)||!HB.test(v))continue;const pe=n.parentNode&&n.parentNode.nodeName;if(pe==='SCRIPT'||pe==='STYLE'||pe==='TEXTAREA')continue;const w=v.replace(/([\u05D0-\u05EA])['\u2019]/g,'$1׳').replace(/["\u201C\u201D]/g,'״');if(w!==v)n.nodeValue=w}}catch(e){}}
 try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')hebQ(m.target.parentNode||document.body);else m.addedNodes.forEach(x=>{if(x.nodeType===3)hebQ(x.parentNode||document.body);else if(x.nodeType===1)hebQ(x)})}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
-const _drawS=draw;draw=function(){const r=_drawS.apply(this,arguments);try{sndSync();onbShow();sndNotice();verFlush()}catch(e){}return r};
+const _drawS=draw;draw=function(){const r=_drawS.apply(this,arguments);try{sndSync();onbShow();sndNotice();verFlush();duelQGo()}catch(e){}return r};
 }catch(e){console.error(e)}
-const BUILD='2026-12-21z137';
+const BUILD='2026-12-21z138';
 
 /* z95: מסך פרופיל ראשון לכל משתמש (פעם אחת): שם, קבוצה אהובה, מוזיקה, סיור. עיצוב בלבד, בלי קשר לחוקי המשחק */
 const ONB_POP=['מכבי חיפה','הפועל באר שבע','מכבי תל אביב'];
@@ -8246,6 +8332,9 @@ async function verCheck(){
   }catch(e){}
 }
 try{if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+/* z138: קישור ישיר לדו־קרב (?duel=CODE): פותח את מסך הדו־קרב עם הקוד מוכן */
+try{const q=/[?&]duel=([A-Za-z0-9]{5,6})/.exec(location.search);if(q){window._duelQ=q[1].toUpperCase();history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
+function duelQGo(){try{if(!window._duelQ||mg||document.getElementById('updw')||!(view==='home'||view==='game'))return;const c=window._duelQ;window._duelQ=0;const D=window._du=window._du||{};D.pre=c;D.msg='🎯 הוזמנת לדו־קרב. לחץ ״הצטרף״ כדי להתחיל.';try{gaE('duel_link_open',{})}catch(e){}duelOpen()}catch(e){}}
 setTimeout(verCheck,2500);setInterval(verCheck,10*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});
 
