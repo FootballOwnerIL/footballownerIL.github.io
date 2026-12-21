@@ -34,7 +34,7 @@ function validateLog(L){
 
 /* screen actions that only talk to the cloud/UI and never touch the career: they may not exist on the replayed screen */
 /* עולה בכל שינוי בלוגיקת האימות: ריצות במצב review נבדקות מחדש אוטומטית כשהמספר הזה משתנה */
-export const VERIFIER_REV=11;
+export const VERIFIER_REV=12;
 /* r11 (REV 8): גרסה שעלתה באמצע קריירה. בטעינה מחדש ('R') הלקוח רושם את גרסת המשחק שנטענה, והשחזור ממשיך מאותה נקודה עם הגרסה הזאת.
    ללוגים ישנים (בלי גרסה ב-R) מנסים להחליף גרסה ב-R האחרון לפני ההבדל הראשון במצב */
 /* r8 (בלי שינוי ב-REV): תקציבי זמן, כדי שקריירה אחת לא תחסום את התור ושה-workflow לא ייהרג ב-30 דקות. ריצה ב-review מעל STALE_DAYS נסגרת אוטומטית */
@@ -106,7 +106,7 @@ async function replayMain(){
     let exp=null;try{exp=w.eval('typeof acChClubId==="function"?acChClubId('+(seed|0)+'):null')}catch(e){}
     if(exp==null)return out({ok:false,err:'this game version does not support challenges'});
     if(String(result.cid)!==String(exp))return out({ok:false,err:'challenge club mismatch'});
-    const vn=+String(log.v).slice(1)||0;const wantTrk=kind==='daily'?(/^b/.test(String(log.v))&&vn>=56?3:1):vn<=7?0:vn<=9?1:(String(dcode||'')[0]==='T'?0:1); /* a7: חבר=10. a8-a9: 20. מ-a10: היוצר בוחר, ומסומן באות הראשונה בקוד (T=10) */
+    const vn=+String(log.v).slice(1)||0;const wantTrk=kind==='weekly'?1:kind==='daily'?(/^b/.test(String(log.v))&&vn>=56?3:1):vn<=7?0:vn<=9?1:(String(dcode||'')[0]==='T'?0:1); /* a7: חבר=10. a8-a9: 20. מ-a10: היוצר בוחר, ומסומן באות הראשונה בקוד (T=10) */
     if(result.trk!==wantTrk)return out({ok:false,err:'challenge must use track '+wantTrk});
   }
   out({ok:true,row:result,actions:k,warn});
@@ -281,7 +281,7 @@ async function main(){
     }
     try{
       /* r11: אתגר יומי של 5 עונות (מסלול 3) לא נכנס לטופ 10 הכללי, רק לטופ 5 של היום */
-      if(v.status==='verified'&&['free','daily','duel'].includes(v.kind)&&v.row.score>0&&!(v.kind==='daily'&&v.row.trk===3)){
+      if(v.status==='verified'&&['free','daily','weekly','duel'].includes(v.kind)&&v.row.score>0&&!(v.kind==='daily'&&v.row.trk===3)){
         const uid=String(run.user_id);
         const lbRow={user_id:run.user_id,run_id:run.id,career_id:v.row.career_id,display_name:v.name||('בעלים #'+uid.replace(/-/g,'').slice(-4).toUpperCase()),club:v.row.club||'?',score:v.row.score,seasons:v.row.seasons,titles:v.row.titles,fate:v.row.fate};
         const ins=async b=>{try{await api('leaderboard',{method:'POST',body:JSON.stringify(b)})}catch(e){if(e.status!==409&&!/duplicate|unique/i.test(String(e.body||e.message)))throw e}};
