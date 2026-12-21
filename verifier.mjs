@@ -34,7 +34,7 @@ function validateLog(L){
 
 /* screen actions that only talk to the cloud/UI and never touch the career: they may not exist on the replayed screen */
 /* עולה בכל שינוי בלוגיקת האימות: ריצות במצב review נבדקות מחדש אוטומטית כשהמספר הזה משתנה */
-export const VERIFIER_REV=8;
+export const VERIFIER_REV=9;
 /* r11 (REV 8): גרסה שעלתה באמצע קריירה. בטעינה מחדש ('R') הלקוח רושם את גרסת המשחק שנטענה, והשחזור ממשיך מאותה נקודה עם הגרסה הזאת.
    ללוגים ישנים (בלי גרסה ב-R) מנסים להחליף גרסה ב-R האחרון לפני ההבדל הראשון במצב */
 /* r8 (בלי שינוי ב-REV): תקציבי זמן, כדי שקריירה אחת לא תחסום את התור ושה-workflow לא ייהרג ב-30 דקות. ריצה ב-review מעל STALE_DAYS נסגרת אוטומטית */
@@ -42,6 +42,7 @@ export const RUN_BUDGET_MS=8*60*1000;   /* כל הניסיונות לריצה א
 export const DFS_BUDGET_MS=5*60*1000;   /* ניסיונות "שחזור redraw" בתוך ניסיון אחד */
 export const SWEEP_MS=15*60*1000;       /* אחרי כמה זמן בסבב לא מתחילים ריצות חדשות */
 export const STALE_DAYS=3;
+const TOPC_RE=/^(etGo|etPens|etFinish|lvDone|matchDone)\(/;
 const CLOUD_UI=/^(lbTab|hofShare|duelOpen|duelJoin|duelCreate|duelShare|duelLoad|dayOpen|dayStart|lbOpen|lbLoad|lbSaveName|chClose|toTitle|help)\(|^window\._du\./;
 async function replayMain(){
   const {JSDOM,VirtualConsole}=await import('jsdom');
@@ -73,7 +74,7 @@ async function replayMain(){
   w.eval('trkSel='+(log.tr|0));
   const r={v:log.v,s:seed|0,id:runId,b:1,E:+log.E,n:0,T:0,lt:0,lt0:0,d:log.d,l:[],ch:(kind!=='free'?{k:kind,c:dcode,d:null}:null)};
   const INJL=Array.isArray(inp.inj)?inp.inj:[];
-  let warn='';let k=0;
+  let warn='';let k=0,prv=null,dbl=0;
   for(const en of log.l){
     if(en[0]==='R'){
       const ls={owner_v9:w.localStorage.getItem('owner_v9'),owner_meta1:w.localStorage.getItem('owner_meta1')};
@@ -86,6 +87,10 @@ async function replayMain(){
     }
     if(k===0)w.__r=r;
     let ok=false;
+    /* r9: כפתור ״המשך״ שקפץ למעלה (topCont) הוא עותק שמפעיל את הכפתור המקורי. לחיצה אחת נרשמה פעמיים (העותק ואז המקורי), אבל הפעולה רצה פעם אחת.
+       בשחזור הרשומה השנייה רק מקדמת את השעון והגרעין, בלי ללחוץ שוב */
+    if(prv&&en[0]==='c'&&prv[0]==='c'&&en[2]===prv[2]&&en[1]<=10&&TOPC_RE.test(String(w.__r.d[en[2]]))){try{w.eval('(function(r,dt){const T=r.lt0=(r.lt0||0)+dt;AC.rp=1;try{acBegin(T,r)}finally{AC.ent=0;AC.rp=0}})(__r,'+(+en[1])+')')}catch(_){}k++;prv=null;dbl++;continue}
+    prv=en;
     try{ok=w.acPlay(w.__r,en)}catch(e){return out({ok:false,err:'replay crashed at action '+k+': '+String(e&&e.message||e).slice(0,100)})}
     k++;
     if(w.__mm&&MMK==null)MMK=k;
@@ -148,7 +153,7 @@ export function gameHtmlFor(ver,git=(args)=>execFileSync('git',args,{encoding:'u
   const marker="const AC_GV='"+ver+"';";
   let found=null;
   try{
-    const shas=git(['log','--format=%H','-n','400','--','index.html']).split('\n').filter(Boolean);
+    const shas=git(['log','--format=%H','-n','2000','--','index.html']).split('\n').filter(Boolean);
     for(const sha of shas){const h=git(['show',sha+':index.html']);if(h.includes(marker)){found=h;break}}
   }catch(e){}
   return htmlCache[ver]=found;
@@ -160,7 +165,7 @@ export function gameHtmlsFor(ver,max=10,git=(args)=>execFileSync('git',args,{enc
   if(ver in htmlsCache)return htmlsCache[ver];
   const marker="const AC_GV='"+ver+"';",out=[],seen=new Set();
   try{
-    const shas=git(['log','--format=%H','-n','400','--','index.html']).split('\n').filter(Boolean);
+    const shas=git(['log','--format=%H','-n','2000','--','index.html']).split('\n').filter(Boolean);
     for(const sha of shas){const h=git(['show',sha+':index.html']);if(h.includes(marker)){const k=h.length+':'+h.slice(0,200)+h.slice(-200)+':'+(h.match(/const BUILD='[^']*'/)||[''])[0];if(!seen.has(k)){seen.add(k);out.push(h)}if(out.length>=max)break}}
   }catch(e){}
   return htmlsCache[ver]=out;
@@ -169,7 +174,7 @@ export function gameHtmlsFor(ver,max=10,git=(args)=>execFileSync('git',args,{enc
 const versCache={};
 export function gameVersionsAfter(ver,max=3,git=(args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:100*1024*1024})){
   if(!VER_RE.test(ver))return [];
-  if(!versCache.all){const all=[];try{const shas=git(['log','--format=%H','-n','400','--','index.html']).split('\n').filter(Boolean);for(const sha of shas){const m=git(['show',sha+':index.html']).match(/const AC_GV='([^']+)';/);if(m&&!all.includes(m[1]))all.push(m[1])}}catch(e){}versCache.all=all}
+  if(!versCache.all){const all=[];try{const shas=git(['log','--format=%H','-n','2000','--','index.html']).split('\n').filter(Boolean);for(const sha of shas){const m=git(['show',sha+':index.html']).match(/const AC_GV='([^']+)';/);if(m&&!all.includes(m[1]))all.push(m[1])}}catch(e){}versCache.all=all}
   const all=versCache.all,i=all.indexOf(ver);if(i<=0)return [];
   return all.slice(Math.max(0,i-max),i).reverse();
 }
