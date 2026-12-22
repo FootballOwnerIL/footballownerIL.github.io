@@ -7248,17 +7248,20 @@ function xferMoved(){try{return!!localStorage.getItem('owner_moved')}catch(e){re
 function xferHas(){try{return!!localStorage.getItem(KEY)||!!(M.hof||[]).length||!!Object.keys(M.ach||{}).length}catch(e){return false}}
 function xferPack(){try{save();msave()}catch(e){}const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(xferKey(k))o[k]=localStorage.getItem(k)}return XF_TAG+JSON.stringify(o)}
 function xferCopy(btn){let t='';try{t=xferPack()}catch(e){}if(!t){if(btn)btn.textContent='לא הצלחתי להעתיק';return}
-  const ok=()=>{try{localStorage.setItem('owner_moved','1');if(_cl){_cl.c.auth.stopAutoRefresh();_cl=null}gaE('xfer_copy',{})}catch(e){}if(btn)btn.textContent='✅ הועתק. עכשיו פותחים את האפליקציה ומדביקים'};
+  const ok=()=>{try{localStorage.setItem('owner_moved','1');if(_cl){_cl.c.auth.stopAutoRefresh();_cl=null}gaE('xfer_copy',{})}catch(e){}if(btn)btn.textContent='✅ הועתקו '+t.length.toLocaleString('en-US')+' תווים. עכשיו מדביקים באפליקציה'};
   const old=()=>{try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const r=document.execCommand('copy');a.remove();if(r)ok();else if(btn)btn.textContent='לא הצלחתי להעתיק, נסה שוב'}catch(e){if(btn)btn.textContent='לא הצלחתי להעתיק, נסה שוב'}};
   try{navigator.clipboard.writeText(t).then(ok,old)}catch(e){old()}}
-function xferRead(t){t=String(t||'').trim();if(!t.startsWith(XF_TAG))return null;try{const o=JSON.parse(t.slice(XF_TAG.length));const k=Object.keys(o||{}).filter(x=>xferKey(x)&&typeof o[x]==='string');if(!k.length)return null;if(o[KEY])JSON.parse(o[KEY]);return{o,k}}catch(e){return null}}
+function xferRead(t){t=String(t||'');const i=t.indexOf(XF_TAG);if(i<0)return null;
+  for(const part of t.slice(i+XF_TAG.length).split(XF_TAG)){try{const o=JSON.parse(part.slice(0,part.lastIndexOf('}')+1));const k=Object.keys(o||{}).filter(x=>xferKey(x)&&typeof o[x]==='string');if(!k.length)continue;if(o[KEY])JSON.parse(o[KEY]);return{o,k}}catch(e){}}return null}
+/* z154: כשההדבקה נכשלת, אומרים מה בעצם הגיע */
+function xferWhy(t){t=String(t||'').trim();if(!t)return'לא הודבק כלום.';const n=t.length.toLocaleString('en-US');if(t.indexOf(XF_TAG)>=0)return'הקריירה הגיעה קטועה ('+n+' תווים). מעתיקים שוב ומדביקים.';return'זה לא הטקסט של הקריירה. הגיעו '+n+' תווים שמתחילים ב: ‎'+t.slice(0,24)+'‎'}
 function xferLoad(d){window._xfr=1;const rm=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(xferKey(k)||k==='owner_moved')rm.push(k)}const old=rm.map(k=>[k,localStorage.getItem(k)]);
   try{rm.forEach(k=>localStorage.removeItem(k));d.k.forEach(k=>localStorage.setItem(k,d.o[k]));localStorage.setItem('owner_inst',JSON.stringify({done:1}))}catch(e){try{old.forEach(x=>localStorage.setItem(x[0],x[1]))}catch(e2){}window._xfr=0;return false}
   location.reload();return true}
 function xferOpen(){if(document.getElementById('xfer'))return;const w=document.createElement('div');w.id='xfer';w.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(3,7,18,.92);display:flex;align-items:center;justify-content:center;padding:16px';
   w.innerHTML='<div class="card" style="width:100%;max-width:420px;background:#0d1527;border:1px solid #e0b045;border-radius:18px;padding:16px;text-align:center"><div style="font-size:19px;font-weight:800;margin-bottom:6px">📋 העברת קריירה</div><div class="mut" style="font-size:14px;line-height:1.6;margin-bottom:10px">לוחצים על ״הדבק״ ומאשרים.<br>אם לא קרה כלום, לוחצים לחיצה ארוכה בתיבה ובוחרים ״הדבק״.</div><textarea id="xft" dir="ltr" style="width:100%;box-sizing:border-box;height:70px;border-radius:10px;background:#050a16;color:#9fb3c8;border:1px solid #2a3550;padding:8px;font-size:16px"></textarea><div class="mut" style="font-size:13px;line-height:1.6;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05)"><b style="color:#e0b045">עוד לא העתקת?</b><br>פותחים את המשחק בספארי, נכנסים לפרופיל ולוחצים ״העתק את הקריירה שלי״. אחר כך חוזרים לכאן.</div><div id="xfm" style="min-height:20px;font-size:14px;color:#ff8a94;margin:6px 0"></div><button class="btn p" id="xfp" style="text-align:center;margin:0 0 8px">📋 הדבק</button><button class="btn" id="xfc" style="text-align:center;margin:0">ביטול</button></div>';
   document.body.appendChild(w);const q=i=>w.querySelector('#'+i),ta=q('xft'),msg=q('xfm'),go=q('xfp');let armed_=0;
-  const run=()=>{const d=xferRead(ta.value);if(!d){msg.textContent='זה לא נראה כמו קריירה שהועתקה מהמשחק.';return}if(xferHas()&&!armed_){armed_=1;go.textContent='כן, להחליף';msg.textContent='זה יחליף את הקריירה והפרופיל שיש כאן.';return}if(!xferLoad(d))msg.textContent='לא הצלחתי לשמור. נסה שוב.'};
+  const run=()=>{const d=xferRead(ta.value);if(!d){msg.textContent=xferWhy(ta.value);ta.value='';go.textContent='📋 הדבק';return}if(xferHas()&&!armed_){armed_=1;go.textContent='כן, להחליף';msg.textContent='זה יחליף את הקריירה והפרופיל שיש כאן.';return}if(!xferLoad(d))msg.textContent='לא הצלחתי לשמור. נסה שוב.'};
   go.onclick=()=>{if(ta.value.trim())return run();try{navigator.clipboard.readText().then(t=>{ta.value=t;run()},()=>{msg.textContent='הדבק ידנית בתיבה.';ta.focus()})}catch(e){msg.textContent='הדבק ידנית בתיבה.';ta.focus()}};
   ta.oninput=()=>{armed_=0;msg.textContent='';go.textContent=ta.value.trim()?'טען את הקריירה':'📋 הדבק'};q('xfc').onclick=()=>w.remove()}
 function xferBack(){try{localStorage.removeItem('owner_moved')}catch(e){}location.reload()}
@@ -8669,7 +8672,7 @@ function hebQ(root){try{const W=document.createTreeWalker(root||document.body,No
 try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')hebQ(m.target.parentNode||document.body);else m.addedNodes.forEach(x=>{if(x.nodeType===3)hebQ(x.parentNode||document.body);else if(x.nodeType===1)hebQ(x)})}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
 const _drawS=draw;draw=function(){const r=_drawS.apply(this,arguments);try{sndSync();onbShow();sndNotice();verFlush();duelQGo()}catch(e){}return r};
 }catch(e){console.error(e)}
-const BUILD='2026-12-23z153';
+const BUILD='2026-12-23z154';
 
 /* z95: מסך פרופיל ראשון לכל משתמש (פעם אחת): שם, קבוצה אהובה, מוזיקה, סיור. עיצוב בלבד, בלי קשר לחוקי המשחק */
 const ONB_POP=['מכבי חיפה','הפועל באר שבע','מכבי תל אביב'];
