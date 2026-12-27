@@ -34,7 +34,7 @@ function validateLog(L){
 
 /* screen actions that only talk to the cloud/UI and never touch the career: they may not exist on the replayed screen */
 /* עולה בכל שינוי בלוגיקת האימות: ריצות במצב review נבדקות מחדש אוטומטית כשהמספר הזה משתנה */
-export const VERIFIER_REV=13;
+export const VERIFIER_REV=14;
 /* r11 (REV 8): גרסה שעלתה באמצע קריירה. בטעינה מחדש ('R') הלקוח רושם את גרסת המשחק שנטענה, והשחזור ממשיך מאותה נקודה עם הגרסה הזאת.
    ללוגים ישנים (בלי גרסה ב-R) מנסים להחליף גרסה ב-R האחרון לפני ההבדל הראשון במצב */
 /* r8 (בלי שינוי ב-REV): תקציבי זמן, כדי שקריירה אחת לא תחסום את התור ושה-workflow לא ייהרג ב-30 דקות. ריצה ב-review מעל STALE_DAYS נסגרת אוטומטית */
@@ -200,7 +200,28 @@ export function softClaim(L){
   const eu=Number.isInteger(c.eu)&&c.eu>=0&&c.eu<=seasons?c.eu:0; /* r9: תארים אירופיים, להצגה בלבד */
   return {career_id:cid,eu,club:String(c.club||'?').slice(0,40),score:Math.round(score),cid:String(c.cl||'').slice(0,40),hof:null,trk:L.tr|0,seasons,titles,fate:c.fate?String(c.fate).slice(0,20):null};
 }
+/* r14: האימות: מה המועדון השיג בכל עונה, האם סך התארים תואם, והאם הציון תואם להישגים, לעוצמה ולשווי. בלי שחזור של פעולות.
+   אם משהו לא תואם, הקריירה לא נפסלת: נרשם מה שיוצא מהעונות עצמן. לכן ניפוח של הסך הכול לא עוזר, וקריירה אמיתית לא הולכת לאיבוד */
+const TRK_LEN=[10,20,40,5],SCF={};
+function scoreFn(html,k){if(k in SCF)return SCF[k];let f=null;try{const src=html&&scoreSrcFrom(html);if(src)f=new Function(src+';return careerScore')()}catch(e){}return SCF[k]=f}
+export function seasonCheck(sc,fn){
+  const H=sc&&sc.sh,z=sc&&sc.st0;if(!Array.isArray(H)||!H.length||H.length>60||!fn)return null;
+  const EC=['UCL','UEL','UECL','SL'],ES=['Q2','Q3','PO','LP','KP','R16','QF','SF','F','W'],i=(x,a,b)=>Math.max(a,Math.min(b,Math.trunc(Number(x))||0)),f=x=>{const v=Number(x);return Number.isFinite(v)&&v>0?v:0};
+  const se=H.map(x=>{x=x||{};const e=x.eu&&typeof x.eu==='object'?x.eu:null,n=i(x.n,2,40);return{lv:i(x.lv,0,2),n,pos:i(x.pos,1,n),up:x.up?1:0,dn:x.dn?1:0,sv:i(x.sv,0,2),ci:i(x.ci,0,9),cup:['W','F','S'].includes(x.cup)?x.cup:null,ti:i(x.ti,0,9),tw:x.tw?1:0,scw:x.scw?1:0,escw:x.escw?1:0,eu:e&&EC.includes(e.c)?{c:e.c,st:ES.includes(e.st)?e.st:null}:null,R:f(x.R),V:f(x.V)}});
+  const tk=sc.tk==null?null:TRK_LEN[sc.tk]||null,st=z&&typeof z==='object'?z:{};
+  let score;try{score=fn({len:tk||se.length,ref:tk||10,n:i(st.n,2,500)||62,rank:i(st.rank,1,500)||31,R0:f(st.R),V0:f(st.V),seasons:se}).score}catch(e){return null}
+  if(!Number.isFinite(score))return null;
+  return{score:Math.max(1,Math.round(score)),titles:se.filter(x=>x.lv===0&&x.pos===1).length,eu:se.filter(x=>x.eu&&x.eu.st==='W').length};
+}
 export async function verifyRun(run,deps){
+  {const L0=Array.isArray(run.run_logs)?run.run_logs[0]:run.run_logs,sc=L0&&L0.log&&L0.log.sc,row=L0&&softClaim(L0.log);
+   if(row){const kind=run.kind||'free',base={status:'verified',kind,summary:null,row,name:L0.display_name};
+    const bv=String(sc.bv||''),c=Array.isArray(sc.sh)?seasonCheck(sc,scoreFn(deps.html(bv),bv)||scoreFn(deps.current&&deps.current(),'cur')):null;
+    if(!c)return{...base,note:'score only: '+row.score+(Array.isArray(sc.sh)?' (seasons could not be read)':' (older game build, no season list)')};
+    const bad=[];if(c.titles!==row.titles)bad.push('titles '+row.titles+' -> '+c.titles);if(c.eu!==row.eu)bad.push('europe '+row.eu+' -> '+c.eu);if(Math.abs(c.score-row.score)>1)bad.push('score '+row.score+' -> '+c.score);
+    if(bad.length){row.titles=c.titles;row.eu=c.eu;row.score=c.score}
+    return{...base,note:bad.length?'corrected from the seasons: '+bad.join(', '):'seasons ok: score '+c.score+', titles '+c.titles+', seasons '+sc.sh.length}}}
+  /* מכאן: רק קריירות ישנות מאוד שהמשחק לא שלח בהן ציון. אין דרך אחרת לדעת אותו, ולכן מנסים לשחזר */
   const rows=run.run_logs;const lr=Array.isArray(rows)?rows[0]:rows;
   if(!lr)return {status:'rejected',note:'no log'};
   const ver=/^[a-z]\d{1,3}$/.test(String(lr.log&&lr.log.v))?lr.log.v:run.game_ver;
@@ -267,16 +288,19 @@ async function main(){
   if(process.argv[2]==='--rescore')return rescore(api,SEL,process.argv.includes('--dry'));
   const TSTART=Date.now();
   /* סוגרים קודם ריצות שתקועות ב-review מעל STALE_DAYS ימים */
-  try{await api('runs?status=eq.review&created_at=lt.'+encodeURIComponent(staleIso()),{method:'PATCH',body:JSON.stringify({status:'rejected',verify_note:'r'+VERIFIER_REV+': closed automatically: could not be replayed (old build) and no client score, after '+STALE_DAYS+' days',verified_at:new Date().toISOString()})});console.log('closed stale review runs')}catch(e){console.log('stale sweep failed:',String(e.message).slice(0,100))}
-  const runs=await api('runs?status=eq.pending&'+SEL+'&order=created_at.asc&limit=15',{headers:{Prefer:''}});
+  /* r14: רק קריירה בלי ציון מהמשחק, ורק 3 ימים אחרי ההגשה (קודם נספר מתחילת הקריירה, ולכן קריירה ארוכה נסגרה אחרי תקלת שמירה אחת) */
+  try{const old=await api('runs?status=eq.review&created_at=lt.'+encodeURIComponent(staleIso())+'&select=id,run_logs(submitted_at,sc:log->sc)&limit=200',{headers:{Prefer:''}});
+    for(const x of old||[]){const l=Array.isArray(x.run_logs)?x.run_logs[0]:x.run_logs;if(l&&(l.sc||!(new Date(l.submitted_at)<new Date(staleIso()))))continue;await api('runs?id=eq.'+x.id,{method:'PATCH',body:JSON.stringify({status:'rejected',verify_note:'r'+VERIFIER_REV+': closed automatically: could not be replayed (old build) and no client score, after '+STALE_DAYS+' days',verified_at:new Date().toISOString()})});console.log(x.id,'closed: no score')}
+  }catch(e){console.log('stale sweep failed:',String(e.message).slice(0,100))}
+  const runs=await api('runs?status=eq.pending&'+SEL+'&order=created_at.asc&limit=100',{headers:{Prefer:''}});
   /* ריצות שנשארו ב-review מהגרסה הקודמת של האימות: בדיקה מחדש (עד 6 בכל סבב) */
-  try{const rv=await api('runs?status=eq.review&or=('+REVQ+')&'+SEL+'&order=created_at.asc&limit=6',{headers:{Prefer:''}});for(const x of rv||[])runs.push(x)}catch(e){}
+  try{const rv=await api('runs?status=eq.review&or=('+REVQ+')&'+SEL+'&order=created_at.asc&limit=30',{headers:{Prefer:''}});for(const x of rv||[])runs.push(x)}catch(e){}
   console.log('pending runs:',runs.length);
   for(const run of runs){
     if(Date.now()-TSTART>SWEEP_MS){console.log('time budget reached, the rest wait for the next round');break}
     const t0=Date.now();let v;
     if(run.kind==='duel'&&run.duel_id){try{const d=await api('duels?id=eq.'+run.duel_id+'&select=code',{headers:{Prefer:''}});run.duel_code=d&&d[0]&&d[0].code}catch(e){}}
-    try{v=await verifyRun(run,{html:gameHtmlFor,htmls:gameHtmlsFor,after:gameVersionsAfter,replay:replayInChild})}catch(e){v={status:'retry',note:'error '+String(e.message).slice(0,100)}}
+    try{v=await verifyRun(run,{html:gameHtmlFor,htmls:gameHtmlsFor,after:gameVersionsAfter,replay:replayInChild,current:()=>fs.readFileSync(new URL('./index.html',import.meta.url),'utf8')})}catch(e){v={status:'retry',note:'error '+String(e.message).slice(0,100)}}
     if(v.status==='retry'){
       if(Date.now()-new Date(run.created_at)>3*864e5)v={status:'review',note:v.note};
       else{console.log(run.id,'retry later:',v.note);continue}
@@ -297,7 +321,7 @@ async function main(){
     }catch(e){
       console.log(run.id,'could not save result:',e.message);
       /* r10: כשל שמירה (למשל תקלת רשת) לא נועל את הקריירה: ההערה בלי קידומת הגרסה, ולכן היא נבדקת שוב בסבב הבא */
-      try{await api('runs?id=eq.'+run.id,{method:'PATCH',body:JSON.stringify({status:'review',verify_note:('save failed, will retry: '+e.message).slice(0,200),verified_at:new Date().toISOString()})})}catch(_){}
+      try{await api('runs?id=eq.'+run.id,{method:'PATCH',body:JSON.stringify({status:'review',verify_note:('save failed, will retry: '+String(e.body||e.message)).slice(0,400),verified_at:new Date().toISOString()})})}catch(_){}
     }
   }
 }

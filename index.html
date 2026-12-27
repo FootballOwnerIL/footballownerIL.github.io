@@ -8384,7 +8384,7 @@ function cloudScore(){
 }
 /* r10: הציון שהמשחק חישב נשלח תמיד, גם בקריירות אתגר, כדי שהאימות הסלחני יוכל לקבל אותו */
 function euT(){try{const c=cabCounts();return (c.UCL|0)+(c.UEL|0)+(c.UECL|0)+(c.SL|0)}catch(e){return 0}}
-function scClaim(r){try{const he=(M.hof||[]).find(e=>e.id===S.hofId);let score=he&&!r.ch?Number(he.os):null;if(score==null||!Number.isFinite(score)){try{score=curScore().score}catch(e){score=null}}if(score==null||!Number.isFinite(score))score=1;return{cid:S.hofId!=null?S.hofId:Math.floor(Date.now()/1000),club:String(he?he.club:clubOf().n).slice(0,40),score:Math.max(1,Math.round(score)),seasons:Math.max(1,Math.min(60,S.trk!=null&&TRK[S.trk]?Math.min(S.season|0,TRK[S.trk].s):S.season|0)),titles:Math.max(0,Math.min(100,S.titles|0)),fate:S.fate||null,eu:Math.max(0,Math.min(60,euT())),cl:String(clubOf().id).slice(0,40)}}catch(e){return null}}
+function scClaim(r){try{const he=(M.hof||[]).find(e=>e.id===S.hofId);let score=he&&!r.ch?Number(he.os):null;if(score==null||!Number.isFinite(score)){try{score=curScore().score}catch(e){score=null}}if(score==null||!Number.isFinite(score))score=1;return{cid:S.hofId!=null?S.hofId:Math.floor(Date.now()/1000),club:String(he?he.club:clubOf().n).slice(0,40),score:Math.max(1,Math.round(score)),seasons:Math.max(1,Math.min(60,S.trk!=null&&TRK[S.trk]?Math.min(S.season|0,TRK[S.trk].s):S.season|0)),titles:Math.max(0,Math.min(100,S.titles|0)),fate:S.fate||null,eu:Math.max(0,Math.min(60,euT())),cl:String(clubOf().id).slice(0,40),bv:AC_GV,tk:S.trk==null?null:S.trk,st0:S.st0||null,sh:(S.sh||[]).slice(0,60)}}catch(e){return null}}
 /* קריירה שנשלחה ועוד לא אומתה: מוצגת רק לשחקן עצמו, מסומנת "ממתין לאימות" */
 function lbMine(){try{return(JSON.parse(localStorage.getItem('owner_lbmine'))||[]).filter(x=>x&&x.id&&Date.now()-x.t<45*864e5)}catch(e){return[]}}
 function lbMineSet(a){try{localStorage.setItem('owner_lbmine',JSON.stringify(a.slice(-20)))}catch(e){}}
@@ -8885,7 +8885,7 @@ function hebQ(root){try{const W=document.createTreeWalker(root||document.body,No
 try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')hebQ(m.target.parentNode||document.body);else m.addedNodes.forEach(x=>{if(x.nodeType===3)hebQ(x.parentNode||document.body);else if(x.nodeType===1)hebQ(x)})}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
 const _drawS=draw;draw=function(){const r=_drawS.apply(this,arguments);try{sndSync();onbShow();sndNotice();verFlush();duelQGo()}catch(e){}return r};
 }catch(e){console.error(e)}
-const BUILD='2026-12-27z171';
+const BUILD='2026-12-27z172';
 
 /* z95: מסך פרופיל ראשון לכל משתמש (פעם אחת): שם, קבוצה אהובה, מוזיקה, סיור. עיצוב בלבד, בלי קשר לחוקי המשחק */
 const ONB_POP=['מכבי חיפה','הפועל באר שבע','מכבי תל אביב'];
