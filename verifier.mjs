@@ -34,13 +34,13 @@ function validateLog(L){
 
 /* screen actions that only talk to the cloud/UI and never touch the career: they may not exist on the replayed screen */
 /* עולה בכל שינוי בלוגיקת האימות: ריצות במצב review נבדקות מחדש אוטומטית כשהמספר הזה משתנה */
-export const VERIFIER_REV=12;
+export const VERIFIER_REV=13;
 /* r11 (REV 8): גרסה שעלתה באמצע קריירה. בטעינה מחדש ('R') הלקוח רושם את גרסת המשחק שנטענה, והשחזור ממשיך מאותה נקודה עם הגרסה הזאת.
    ללוגים ישנים (בלי גרסה ב-R) מנסים להחליף גרסה ב-R האחרון לפני ההבדל הראשון במצב */
 /* r8 (בלי שינוי ב-REV): תקציבי זמן, כדי שקריירה אחת לא תחסום את התור ושה-workflow לא ייהרג ב-30 דקות. ריצה ב-review מעל STALE_DAYS נסגרת אוטומטית */
 export const RUN_BUDGET_MS=8*60*1000;   /* כל הניסיונות לריצה אחת */
 export const DFS_BUDGET_MS=5*60*1000;   /* ניסיונות "שחזור redraw" בתוך ניסיון אחד */
-export const SWEEP_MS=15*60*1000;       /* אחרי כמה זמן בסבב לא מתחילים ריצות חדשות */
+export const SWEEP_MS=10*60*1000;       /* אחרי כמה זמן בסבב לא מתחילים ריצות חדשות */
 export const STALE_DAYS=3;
 const TOPC_RE=/^(etGo|etPens|etFinish|lvDone|matchDone)\(/;
 const CLOUD_UI=/^(lbTab|hofShare|duelOpen|duelJoin|duelCreate|duelShare|duelLoad|dayOpen|dayStart|lbOpen|lbLoad|lbSaveName|chClose|toTitle|help)\(|^window\._du\./;
@@ -60,6 +60,8 @@ async function replayMain(){
       w.performance.now=()=>rnow-1_800_000_000_000;
       w.setTimeout=(f,ms=0,...a)=>{const id=tid++;q.push({id,t:rnow+Math.max(0,ms),f:()=>f(...a)});return id};
       w.clearTimeout=id=>{const i=q.findIndex(x=>x.id===id);if(i>=0)q.splice(i,1)};
+      /* r13: ממירי הטקסט של המשחק (עיצוב בלבד) צברו בשחזור כל מסך שצויר, כי requestAnimationFrame לא רץ כאן. הזיכרון נגמר אחרי כמה עונות */
+      w.MutationObserver=class{observe(){}disconnect(){}takeRecords(){return[]}};
       w.setInterval=()=>0;w.clearInterval=()=>{};w.requestAnimationFrame=()=>0;
       w.HTMLCanvasElement.prototype.getContext=()=>null;w.scrollTo=()=>{};
       w.__report=o=>{if(!result)result=o};
@@ -101,7 +103,7 @@ async function replayMain(){
   }
   try{const T=Math.max(Number(log.tend)||0,w.eval('AC.last'));w.eval('AC.rp=1;acPump('+Math.min(T,1e12)+');AC.rp=0')}catch(e){}
   if(!result)return out({ok:false,err:'the replayed career did not reach a finished career',failK:k,noend:1});
-  if(!Number.isFinite(result.score)||result.score<0||result.score>10000)return out({ok:false,err:'score out of range'});
+  if(!Number.isFinite(result.score)||result.score<0||result.score>1e6)return out({ok:false,err:'score out of range'});
   if(kind!=='free'){
     let exp=null;try{exp=w.eval('typeof acChClubId==="function"?acChClubId('+(seed|0)+'):null')}catch(e){}
     if(exp==null)return out({ok:false,err:'this game version does not support challenges'});
@@ -141,7 +143,7 @@ export function replayInChild(payload){
   return dfs([],first)||first;
 }
 function replayOnce(payload){
-  const r=spawnSync(process.execPath,['--max-old-space-size=1536',SELF,'--replay'],{input:JSON.stringify(payload),env:{PATH:process.env.PATH||''},encoding:'utf8',timeout:280000,maxBuffer:50*1024*1024});
+  const r=spawnSync(process.execPath,['--max-old-space-size=4096',SELF,'--replay'],{input:JSON.stringify(payload),env:{PATH:process.env.PATH||''},encoding:'utf8',timeout:540000,maxBuffer:50*1024*1024});
   if(r.error)return {ok:false,err:'replay failed: '+String(r.error.message).slice(0,80)};
   try{return JSON.parse(r.stdout)}catch(e){return {ok:false,err:'replay produced no result'}}
 }
@@ -191,7 +193,7 @@ export function timingProblem(run,logRow){
 export function softClaim(L){
   const c=L&&L.sc;if(!c||typeof c!=='object')return null;
   const score=Number(c.score),seasons=Number(c.seasons),titles=Number(c.titles);
-  if(!Number.isFinite(score)||score<=0||score>9999)return null;
+  if(!Number.isFinite(score)||score<=0||score>1e6)return null;
   if(!Number.isInteger(seasons)||seasons<1||seasons>60)return null;
   if(!Number.isInteger(titles)||titles<0||titles>seasons*6)return null;
   const cid=Number(c.cid);if(!Number.isFinite(cid))return null;
@@ -201,7 +203,7 @@ export function softClaim(L){
 export async function verifyRun(run,deps){
   const rows=run.run_logs;const lr=Array.isArray(rows)?rows[0]:rows;
   if(!lr)return {status:'rejected',note:'no log'};
-  const ver=/^a\d{1,3}$/.test(String(lr.log&&lr.log.v))?lr.log.v:run.game_ver;
+  const ver=/^[a-z]\d{1,3}$/.test(String(lr.log&&lr.log.v))?lr.log.v:run.game_ver;
   const html=deps.html(ver);
   const kind=run.kind||'free';
   /* r7: אימות סלחני מאוד (לפני השקה, אין רמאים). כל מקרה שאינו הוכחה חזקה לרמאות מתקבל עם הציון שהמשחק דיווח, ומסומן 'soft' בהערה כדי שאפשר יהיה לסנן אחר כך */
@@ -312,11 +314,11 @@ async function rescore(api,SEL,dry){
       if(!run){console.log(row.id,'run not found');fail++;continue}
       if(run.kind==='duel'&&run.duel_id){try{const d=await api('duels?id=eq.'+run.duel_id+'&select=code',{headers:{Prefer:''}});run.duel_code=d&&d[0]&&d[0].code}catch(e){}}
       const lr=Array.isArray(run.run_logs)?run.run_logs[0]:run.run_logs;if(!lr){console.log(row.id,'no log');fail++;continue}
-      const ver=/^a\d{1,3}$/.test(String(lr.log&&lr.log.v))?lr.log.v:run.game_ver,html=gameHtmlFor(ver);
+      const ver=/^[a-z]\d{1,3}$/.test(String(lr.log&&lr.log.v))?lr.log.v:run.game_ver,html=gameHtmlFor(ver);
       if(!html){console.log(row.id,'version',ver,'not in history');fail++;continue}
       const res=replayInChild({html,seed:run.seed,runId:run.id,log:lr.log,kind:run.kind||'free',code:run.duel_code||null,scoreSrc:src});
       if(!res.ok){console.log(row.id,row.display_name,'replay failed:',String(res.err).slice(0,120));fail++;continue}
-      const ns=Math.max(0,Math.min(10000,Math.round(res.row.score)));
+      const ns=Math.max(0,Math.min(1e6,Math.round(res.row.score)));
       console.log(row.display_name,'|',row.club,'|',row.score,'->',ns,'('+ver+')');
       if(ns!==row.score){ch++;if(!dry){await api('leaderboard?id=eq.'+row.id,{method:'PATCH',body:JSON.stringify({score:ns})});await api('runs?id=eq.'+row.run_id,{method:'PATCH',body:JSON.stringify({score:ns})})}}
     }catch(e){console.log(row.id,'error',String(e.message).slice(0,120));fail++}
