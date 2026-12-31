@@ -7180,7 +7180,7 @@ function mhFin(m,al){const T=fnT(m),C=clubOf(),oc=colOf(m.opp.n)||['#c62828','#f
  if(T>1){const t=i5([0,4,8,9,10]);h+=`<path d="M-10 ${top-10}Q${W/2} ${top-36} ${W+10} ${top-10}v${t}Q${W/2} ${top-36+t+2} -10 ${top-10+t}z" fill="${th[3]}"/>`;if(T===5)h+=`<path d="M-10 ${top-14}Q${W/2} ${top-40} ${W+10} ${top-14}" fill="none" stroke="${th[2]}" stroke-width="1.6"/>`}
  h+=`<ellipse cx="${W/2}" cy="${(st1-50)}" rx="${i5([0,60,86,112,150])}" ry="${i5([0,56,72,86,104])}" fill="url(#fng)"/>`;
  if(T===5)for(let i=0;i<46;i++){const x=rnd()*W,y=rnd()*st1,c=[th[2],th[3],'#e0b045','#ffffff'][Math.floor(rnd()*4)];h+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="4" height="2.2" rx=".6" fill="${c}" opacity=".85" transform="rotate(${Math.round(rnd()*180)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}
- h+=`<rect y="${st1}" width="${W}" height="11" fill="${th[1]}"/><rect y="${st1}" width="${W}" height="1.2" fill="${th[3]}"/><text x="${W/2}" y="${st1+8.6}" text-anchor="middle" font-size="7.6" font-weight="900" fill="${th[2]}" font-family="Heebo,Arial" letter-spacing="1.5">${esc((nm+' · ').repeat(5))}</text>`;
+ h+=`<rect y="${st1}" width="${W}" height="11" fill="${th[1]}"/><rect y="${st1}" width="${W}" height="1.2" fill="${th[3]}"/><text x="${W/2}" y="${st1+8.6}" text-anchor="middle" font-size="7.6" font-weight="900" fill="${th[2]}" font-family="Heebo,Arial" direction="rtl">${esc((nm+' · ').repeat(12))}</text>`;
  const g0=st1+11;h+=`<rect y="${g0}" width="${W}" height="${H-g0}" fill="#123b23"/>`+[0,1,2,3].map(i=>`<rect y="${g0+i*18}" width="${W}" height="9" fill="#164a2b"/>`).join('')+`<rect width="${W}" height="${H}" fill="url(#fnf)"/></svg>`;return `<div class="mhbg">${h}</div>`}
 function mhBgH(m,al){if(isFin(m))return mhFin(m,al);if(!m||!(m.h>0))return'';const L=Math.max(0,Math.min(10,fr('st'))),C=clubOf(),c1=C.c1||'#c62828',c2=C.c2||'#ffffff',W=390,H=300;let s=17+L*7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
  const rows=L<=2?3:L<=5?5:L<=8?7:9,top=L<=2?168:L<=5?132:L<=8?102:84,fill=Math.min(.97,.35+L*.065),roof=L>=4,bowl=L>=7,led=L>=6,lights=L<=2?2:L<=5?4:6,skin=['#f1c9a5','#d9a47a','#b57a50','#8a5a3a','#e8b98f'];
@@ -7192,7 +7192,7 @@ function mhBgH(m,al){if(isFin(m))return mhFin(m,al);if(!m||!(m.h>0))return'';con
    if(up)h+=`<rect x="${(xx-5).toFixed(1)}" y="${y-1.5}" width="10" height="2.6" rx="1" fill="${rnd()<.5?c1:c2}"/>`}h+='</g>'}
  if(L>=5)for(let i=0;i<(L>=8?6:3);i++){const x=30+i*(W-60)/((L>=8?6:3)-1||1),y=top+8;h+=`<path d="M${x} ${y+30}V${y-6}" stroke="#ddd" stroke-width="1.2"/><path d="M${x} ${y-6}q10-4 20 0t20 0v12q-10-4-20 0t-20 0z" fill="${i%2?c2:c1}" opacity=".9"/>`}
 
- if(led)h+=`<rect x="0" y="${st1}" width="${W}" height="9" fill="${c1}"/><text x="${W/2}" y="${st1+7.4}" text-anchor="middle" font-size="7.4" font-weight="900" fill="${c2}" font-family="Heebo,Arial" letter-spacing="2">${esc((C.n+' · ').repeat(6))}</text>`;
+ if(led)h+=`<rect x="0" y="${st1}" width="${W}" height="9" fill="${c1}"/><text x="${W/2}" y="${st1+7.4}" text-anchor="middle" font-size="7.4" font-weight="900" fill="${c2}" font-family="Heebo,Arial" direction="rtl">${esc((C.n+' · ').repeat(14))}</text>`;
  if(roof)h+=`<path d="M-10 ${top-10}Q${W/2} ${top-(bowl?36:18)} ${W+10} ${top-10}L${W+10} ${top-2}Q${W/2} ${top-(bowl?26:8)} -10 ${top-2}z" fill="${L>=10?'#d9b45c':'#c9d2e0'}" opacity=".9"/>`;
  if(L>=10)for(let i=0;i<5;i++){const x=40+i*78;h+=`<circle cx="${x}" cy="${st1-8}" r="13" fill="#ff6a2b" opacity=".32"/><circle cx="${x}" cy="${st1-8}" r="4.6" fill="#ffd27a" opacity=".9"/>`}
  const g0=st1+(led?9:0);h+=`<rect y="${g0}" width="${W}" height="${H-g0}" fill="#123b23"/>`+[0,1,2,3].map(i=>`<rect y="${g0+i*18}" width="${W}" height="9" fill="#164a2b"/>`).join('')+`<rect width="${W}" height="${H}" fill="url(#mhf)"/></svg>`;
@@ -9229,7 +9229,7 @@ function hebQ(root){try{const W=document.createTreeWalker(root||document.body,No
 try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')hebQ(m.target.parentNode||document.body);else m.addedNodes.forEach(x=>{if(x.nodeType===3)hebQ(x.parentNode||document.body);else if(x.nodeType===1)hebQ(x)})}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
 const _drawS=draw;draw=function(){const r=_drawS.apply(this,arguments);try{sndSync();onbShow();sndNotice();verFlush();duelQGo()}catch(e){}return r};
 }catch(e){console.error(e)}
-const BUILD='2026-12-31z204';
+const BUILD='2026-12-31z205';
 
 /* z95: מסך פרופיל ראשון לכל משתמש (פעם אחת): שם, קבוצה אהובה, מוזיקה, סיור. עיצוב בלבד, בלי קשר לחוקי המשחק */
 const ONB_POP=['מכבי חיפה','הפועל באר שבע','מכבי תל אביב'];
