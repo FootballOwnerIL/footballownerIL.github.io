@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head><meta property="og:type" content="website"><meta property="og:site_name" content="בעלים"><meta property="og:locale" content="he_IL"><meta property="og:url" content="https://footballowneril.github.io/"><meta property="og:title" content="בעלים – תהיו הבעלים של מועדון כדורגל"><meta property="og:description" content="קונים, מוכרים, בוחרים מאמן ובונים אימפריה. משחק כדורגל בדפדפן, בחינם."><meta property="og:image" content="https://footballowneril.github.io/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="הלוגו של בעלים: המועדון שלכם. ההחלטות שלכם."><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#010923"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="בעלים"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Frank+Ruhl+Libre:wght@700;900&family=Secular+One&family=Rubik:wght@500&family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<script>/* z207: קישור מעבר: המפתח נמחק מהכתובת לפני שמשהו אחר רואה אותה */try{if(/^#[xy]=/.test(location.hash)){window._xfIn=location.hash;history.replaceState(null,'',location.pathname+location.search)}}catch(e){}</script>
+<script>/* z207: קישור מעבר: המפתח נמחק מהכתובת לפני שמשהו אחר רואה אותה */try{var xq_=/[?&]([xy]=[2-9A-Z]{20}[^&]*)/.exec(location.search);if(/^#[xy]=/.test(location.hash))window._xfIn=location.hash;else if(xq_)window._xfIn='#'+xq_[1];if(window._xfIn)history.replaceState(null,'',location.pathname+location.search.replace(/[?&][xy]=[^&]*/,''))}catch(e){}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-G4XP91X434"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-G4XP91X434');</script>
 <meta charset="utf-8">
@@ -7872,8 +7872,8 @@ const xlCookie=v=>{try{document.cookie='owner_hs='+(v?encodeURIComponent(v)+';ma
 const xlCookieGet=()=>{try{const m=/(?:^|;\s*)owner_hs=([^;]+)/.exec(document.cookie);return m?decodeURIComponent(m[1]):''}catch(e){return ''}};
 const xlCode=()=>{let c='';while(c.length<20)c+=xfCode();return c.slice(0,20)};
 /* הקישור: מצב (x שרת חדש, y שרת ישן), קוד, וזיהוי הקריירה כדי לדעת אם מה שכבר נמצא כאן ישן יותר */
-const xlStr=o=>(o.o?'y':'x')+'='+o.c+'.'+(o.s||'0')+'.'+(o.n||0);
-const xlParse=t=>{const m=/(?:^|[#&])([xy])=([2-9A-HJKMNP-Z]{20})(?:\.(-?\d+)\.(\d+))?/.exec(String(t||''));return m?{o:m[1]==='y'?1:0,c:m[2],s:m[3]||'0',n:+m[4]||0}:null};
+const xlStr=o=>(o.o?'y':'x')+'='+o.c+'.'+(o.s||'0')+'.'+(o.n||0)+(o.cb?'.'+o.cb+'.'+(o.se||1):'');
+const xlParse=t=>{const m=/(?:^|[#&])([xy])=([2-9A-HJKMNP-Z]{20})(?:\.(-?\d+)\.(\d+))?(?:\.(c\d+)\.(\d+))?/.exec(String(t||''));return m?{cb:m[5]||'',se:+m[6]||0,o:m[1]==='y'?1:0,c:m[2],s:m[3]||'0',n:+m[4]||0}:null};
 const xlUrl=o=>location.origin+location.pathname+'#'+xlStr(o);
 const xlRpc=(fn,a)=>xfRpc(fn,a);
 async function xlSeal(code){const json=xferPack().slice(XF_TAG.length),plain=new TextDecoder().decode(xfBytes(json)),{id,key}=await xfDerive(code);
@@ -7885,7 +7885,7 @@ async function xlUnseal(code,d){const{key}=await xfDerive(code),all=xfBytes(d),z
 function xlHold(){try{if(_cl&&!window._xlH){window._xlH=_cl;_cl.c.auth.stopAutoRefresh();_cl=null}else if(!_cl&&_clEn&&!window._xlH)window._xlNo=1}catch(e){}}
 function xlFree(){try{const h=window._xlH;window._xlH=null;if(h&&!xferMoved()){_cl=h;h.c.auth.startAutoRefresh();cloudPush()}else if(!h&&window._xlNo){window._xlNo=0;if(!xferMoved())cloudInit()}}catch(e){}}
 async function xlMake(kind){const old=xlGet('owner_xfout');if(old&&await xlDrop()==='taken')return'taken';
-  xlHold();const r=acRun(),o={c:xlCode(),k:kind,s:r?String(r.s):'0',n:r?r.n|0:0,t:Date.now()};
+  xlHold();const r=acRun(),o={c:xlCode(),k:kind,s:r?String(r.s):'0',n:r?r.n|0:0,cb:S&&/^c\d+$/.test(S.club)?S.club:'',se:S?S.season|0:0,t:Date.now()};
   try{const{id,d}=await xlSeal(o.c);o.id=id;xlSet('owner_xfout',o);let ok=false;
     try{ok=await xlRpc('xlink_put',{p_id:id,p_data:d,p_min:XL_MIN[kind]})===true}catch(e){}
     if(!ok){if(await xlRpc('xfer_put',{p_id:id,p_data:d})!==true)throw new Error('full');o.o=1}
@@ -7909,18 +7909,21 @@ const XL_IC='<img src="apple-touch-icon.png" alt="" style="width:72px;height:72p
 const xlBtn=(k,t,p)=>'<button type="button" class="btn'+(p?' p':'')+'" data-x="'+k+'" style="text-align:center;margin:10px 0 0">'+t+'</button>';
 const xlBr=()=>isIOS()?'ספארי':'כרום';
 /* קישור שפותח את הדפדפן של הטלפון מתוך אפליקציה */
-const xlOut=u=>isIOS()?'x-safari-'+u:'intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme='+location.protocol.slice(0,-1)+';package=com.android.chrome;end';
+const xlOut=u=>isIOS()?'x-safari-'+u:'intent://'+u.replace(/^https?:\/\//,'').replace('#','?')+'#Intent;scheme='+location.protocol.slice(0,-1)+';package=com.android.chrome;end';
 async function xlGo(){if(window._xlB)return;window._xlB=1;const T='<div style="font-size:21px;font-weight:800;margin:12px 0 6px">ממשיכים ב'+xlBr()+'</div>';
   let w=xlBox(XL_IC+T+'<div class="mut" style="font-size:15px">מכינים את הקריירה…</div>');try{gaE('xfer_go',{ios:isIOS()?1:0})}catch(e){}
   const o=await xlMake('go');window._xlB=0;if(o==='taken')return;
   if(!o){w=xlBox(XL_IC+T+'<div class="mut" style="font-size:15px;line-height:1.5">לא הצלחנו להתחבר. הקריירה שמורה כאן, ואפשר לנסות שוב.</div>'+xlBtn('r','לנסות שוב',1)+xlBtn('c','להמשיך לשחק כאן'));xlOn(w,'r',xlGo);xlOn(w,'c',xlClose);return}
   const u=xlUrl(o);try{history.replaceState(null,'',location.pathname+'#'+xlStr(o))}catch(e){}/* גם ״פתיחה בדפדפן״ מהתפריט של האפליקציה ייקח את הקריירה */
-  w=xlBox(XL_IC+T+'<div class="mut" style="font-size:15px;line-height:1.5">הקריירה מוכנה ומחכה שם.</div><a class="btn p" data-x="g" href="'+esc(xlOut(u))+'" style="text-align:center;margin:12px 0 0;text-decoration:none">המשך ב'+xlBr()+'</a>'
-    +'<div data-x="f" style="display:none"><div class="card" style="text-align:right;margin:14px 0 0;padding:12px 14px"><b>לא נפתח?</b><div style="font-size:14.5px;line-height:1.6;margin-top:4px">בתפריט של האפליקציה (⋯) בוחרים <b>פתיחה בדפדפן</b>, או מעתיקים את הקישור ומדביקים אותו ב'+xlBr()+'.</div>'+xlBtn('y','העתק קישור')+'<div class="mut" style="font-size:12.5px;margin-top:8px">הקישור מיועד רק לך. לא לשלוח לאחרים.</div></div></div>'+xlBtn('c','להמשיך לשחק כאן'));
+  /* z209: טיקטוק באייפון חוסם את הפתיחה של ספארי, ולכן שם (ובכל אפליקציה לא מוכרת) ההעתקה היא הדרך הראשית. באינסטגרם ובפייסבוק המעבר הישיר נשאר ראשון */
+  const cp=isIOS()&&!/Instagram|FBAN|FBAV|FB_IAB/.test(navigator.userAgent)&&!window._xlTry,st=(n,t)=>'<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:16.5px;line-height:1.45'+(n>1?';border-top:1px solid var(--line)':'')+'"><b style="color:#e0b045;font-size:20px;width:16px;text-align:center;flex:none">'+n+'</b><span>'+t+'</span></div>',priv='<div class="mut" style="font-size:12.5px;margin-top:10px">הקישור תקף ל־'+(o.o?10:30)+' דקות ומיועד רק לך. לא לשלוח לאחרים.</div>';
+  if(cp)w=xlBox(XL_IC+T+'<div class="card" style="text-align:right;padding:0;margin:0">'+st(1,'מעתיקים את הקישור בכפתור הירוק')+st(2,'יוצאים מכאן ופותחים את <b>ספארי</b>')+st(3,'לוחצים על שורת הכתובת ו<b>מדביקים</b>')+'</div>'+xlBtn('y','העתק קישור',1)+priv+xlBtn('c','להמשיך לשחק כאן'));
+  else w=xlBox(XL_IC+T+'<div class="mut" style="font-size:15px;line-height:1.5">הקריירה מוכנה ומחכה שם.</div><a class="btn p" data-x="g" href="'+esc(xlOut(u))+'" style="text-align:center;margin:12px 0 0;text-decoration:none">המשך ב'+xlBr()+'</a>'
+    +'<div data-x="f" style="display:none"><div class="card" style="text-align:right;margin:14px 0 0;padding:12px 14px"><b>לא נפתח?</b><div style="font-size:14.5px;line-height:1.6;margin-top:4px">בתפריט של האפליקציה (⋯) בוחרים <b>פתיחה בדפדפן</b>, או מעתיקים את הקישור ומדביקים אותו ב'+xlBr()+'.</div>'+xlBtn('y','העתק קישור')+''+priv+'</div></div>'+xlBtn('c','להמשיך לשחק כאן'));
   const fb=()=>{const e=w.querySelector('[data-x=f]');if(e)e.style.display=''},later=()=>_nT(()=>{if(!document.hidden)fb()},2500);
-  xlOn(w,'g',later);xlOn(w,'y',()=>{const b=w.querySelector('[data-x=y]'),ok=()=>{b.textContent='הועתק'},no=()=>{const i=document.createElement('input');i.value=u;i.readOnly=true;i.dir='ltr';i.style.cssText='width:100%;margin-top:8px';b.after(i);i.select();try{if(document.execCommand('copy'))ok()}catch(e){}};try{navigator.clipboard.writeText(u).then(ok,no)}catch(e){no()}});
+  xlOn(w,'g',later);xlOn(w,'y',()=>{const b=w.querySelector('[data-x=y]'),ok=()=>{b.textContent=cp?'הועתק. עכשיו פותחים את ספארי':'הועתק'},no=()=>{const i=document.createElement('input');i.value=u;i.readOnly=true;i.dir='ltr';i.style.cssText='width:100%;margin-top:8px';b.after(i);i.select();try{if(document.execCommand('copy'))ok()}catch(e){}};try{navigator.clipboard.writeText(u).then(ok,no)}catch(e){no()}});
   xlOn(w,'c',async()=>{const b=w.querySelector('[data-x=c]');b.textContent='רגע…';const r=await xlDrop();if(r==='taken')return;if(r==='?'){b.textContent='אין חיבור. לנסות שוב';return}xlClose()});
-  later();try{w.querySelector('a[data-x=g]').click()}catch(e){}}
+  if(!cp){later();try{w.querySelector('a[data-x=g]').click()}catch(e){}}}
 /* הוספה למסך הבית באייפון. האייקון מקבל אחסון משלו, ולכן הכתובת שלו נושאת את הקריירה. מאייפון iOS 17.2 גם העוגייה עוברת לאייקון, וזה הגיבוי */
 async function xlHome(arr){if(window._xlB)return;window._xlB=1;let real=!!arr;try{real=real||!!sessionStorage.getItem('owner_real')}catch(e){}const top=arr?'<div style="color:#3fd08a;font-weight:700;margin-bottom:12px">הקריירה כבר כאן. נשאר צעד אחד.</div>':'',T='<div style="font-size:21px;font-weight:800;margin:12px 0 14px">להוסיף את בעלים למסך הבית</div>';
   let w=xlBox(top+XL_IC+T+'<div class="mut" style="font-size:15px">מכינים את האייקון…</div>');
@@ -7938,21 +7941,26 @@ function xlLater(){try{localStorage.setItem('owner_inst',JSON.stringify({s:S?S.s
 /* ---- הגעה מקישור או מאייקון ---- */
 function xlIn(){let t=window._xfIn||'';window._xfIn='';let o=xlParse(t),hs=0;if(!o&&isStd()){o=xlParse(xlCookieGet());hs=1}if(isStd())xlCookie('');
   if(!o)return null;const mine=xlGet('owner_xfout');if(mine&&mine.c===o.c)return null;if(xlGet('owner_xfdone')===o.c)return null;return o}
-const xlWho=()=>S?clubOf().n+', עונה '+S.season:'';
+const xlWho=()=>S?clubOf().n+', עונה '+S.season:'',xlWhoIn=o=>{const c=o.cb&&CLUBS.find(x=>x.id===o.cb);return c?c.n+(o.se?', עונה '+o.se:''):''};
+/* z209: הדבקת קישור בלשונית שבה המשחק כבר פתוח לא טוענת את הדף מחדש, ולכן תופסים את שינוי הכתובת */
+window.addEventListener('hashchange',()=>{if(!/^#[xy]=/.test(location.hash))return;const h=location.hash;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}window._xfIn=h;const o=xlIn();if(o){window._xlC=1;xlHold();xlArrive(o)}});
 async function xlArrive(o){const r=acRun(),same=r&&String(r.s)===o.s&&o.s!=='0';
-  if(xferHas()&&!(same&&o.n>=(r.n|0))){const w=xlBox('<div style="font-size:21px;font-weight:800;margin:0 0 8px">יש כאן כבר '+(S?'קריירה':'פרופיל')+'</div><div style="font-size:15px;line-height:1.6">'+(S?'<b>'+esc(xlWho())+'</b><br>':'')+(same?'זאת אותה קריירה, אבל כאן היא מתקדמת יותר. ':'')+'להחליף במה שהגיע מהקישור?</div>'+xlBtn('k','להשאיר את מה שיש כאן',1)+xlBtn('r','להחליף'),1);
-    xlOn(w,'k',()=>{if(isStd())xlSet('owner_xfdone',o.c);xlClose();xlBoot()});xlOn(w,'r',()=>xlTake(o));return}
+  if(xferHas()&&!(same&&o.n>=(r.n|0))){const inN=xlWhoIn(o),hr=S?clubOf().n:'',cn=o.cb&&(CLUBS.find(x=>x.id===o.cb)||{}).n,rw=(t,v,g)=>'<div style="padding:12px 16px;text-align:right'+(g?'':';border-top:1px solid var(--line)')+'"><small class="mut" style="font-size:13px">'+t+'</small><div style="font-size:17px;font-weight:700'+(g?';color:#e0b045':'')+'">'+esc(v)+'</div></div>';
+    const w=xlBox('<div style="font-size:21px;font-weight:800;margin:0 0 12px">עם איזו קריירה ממשיכים?</div><div class="card" style="padding:0;margin:0">'+rw('מהקישור',inN||'הקריירה שהעברת',1)+rw('כבר נמצאת כאן',S?xlWho():'פרופיל בלי קריירה פעילה')+'</div><div class="mut" style="font-size:13.5px;line-height:1.5;margin-top:12px">'+(same?'זאת אותה קריירה, אבל כאן היא מתקדמת יותר. ':'')+'אם ממשיכים עם הקריירה מהקישור, מה שנמצא כאן יימחק.</div>'+xlBtn('r',cn&&cn!==hr?'להמשיך עם '+esc(cn):'להמשיך עם מה שבקישור',!same)+xlBtn('k',hr&&cn&&cn!==hr?'להישאר עם '+esc(hr):'להישאר עם מה שכאן',same),1);
+    xlOn(w,'k',()=>{if(isStd())xlSet('owner_xfdone',o.c);xlClose();xlResume()});xlOn(w,'r',()=>xlTake(o));return}
   xlTake(o)}
 async function xlTake(o){let w=xlBox(XL_IC+'<div style="font-size:19px;font-weight:800;margin:12px 0 0">טוענים את הקריירה שלך…</div>',1),d=null,net=0;
   try{const id=(await xfDerive(o.c)).id;d=await xlRpc(o.o?'xfer_take':'xlink_take',{p_id:id})}catch(e){net=1}
-  if(net){w=xlBox(XL_IC+'<div style="font-size:19px;font-weight:800;margin:12px 0 6px">אין חיבור</div><div class="mut" style="font-size:15px">הקריירה מחכה. בודקים את האינטרנט ומנסים שוב.</div>'+xlBtn('r','לנסות שוב',1)+xlBtn('c','להמשיך בלי'),1);xlOn(w,'r',()=>xlTake(o));xlOn(w,'c',()=>{xlClose();xlBoot()});return}
+  if(net){w=xlBox(XL_IC+'<div style="font-size:19px;font-weight:800;margin:12px 0 6px">אין חיבור</div><div class="mut" style="font-size:15px">הקריירה מחכה. בודקים את האינטרנט ומנסים שוב.</div>'+xlBtn('r','לנסות שוב',1)+xlBtn('c','להמשיך בלי'),1);xlOn(w,'r',()=>xlTake(o));xlOn(w,'c',()=>{xlClose();xlResume()});return}
   let p=null;if(d)try{p=xferRead(await xlUnseal(o.c,d))}catch(e){}
-  if(!p){if(xferHas()){xlSet('owner_xfdone',o.c);xlClose();xlBoot();return}
+  if(!p){if(xferHas()){xlSet('owner_xfdone',o.c);xlClose();xlResume();return}
     try{gaE('xfer_expired',{standalone:isStd()?1:0})}catch(e){}
     w=xlBox(XL_IC+'<div style="font-size:19px;font-weight:800;margin:12px 0 6px">הקישור כבר לא פעיל</div><div style="font-size:15px;line-height:1.6">הקריירה שלך לא נמחקה. היא נשארה במקום שבו שיחקת קודם.'+(isStd()?' אפשר להעביר אותה עם קוד: שם, במסך הפרופיל, לוחצים ״קבל קוד העברה״.':' פותחים אותו ומעבירים שוב.')+'</div>'+(isStd()?xlBtn('o','יש לי קוד',1):'')+xlBtn('c','להתחיל כאן'),1);
-    xlOn(w,'o',()=>{xlClose();xlBoot();xferOpen()});xlOn(w,'c',()=>{xlSet('owner_xfdone',o.c);xlClose();xlBoot()});return}
+    xlOn(w,'o',()=>{xlClose();xlResume();xferOpen()});xlOn(w,'c',()=>{xlSet('owner_xfdone',o.c);xlClose();xlResume()});return}
   xlSet('owner_xfdone',o.c);try{sessionStorage.setItem('owner_xfgo',isStd()?'std':'web')}catch(e){}
   if(!xferLoad(p)){xlSet('owner_xfdone',null);xlBox('<div style="font-size:19px;font-weight:800">לא הצלחנו לשמור כאן</div><div class="mut" style="font-size:15px;margin-top:6px">הקריירה נשארה במקום שבו שיחקת קודם.</div>',1)}}
+/* חזרה למשחק אחרי שלא לקחנו קישור: אם הענן כבר היה מחובר, מחדשים אותו */
+function xlResume(){if(window._xlH||window._xlNo){if(!xlGet('owner_xfout'))xlFree();return}window._xlC=0;if(!_cl)xlBoot();else window._xlC=1}
 function xlBoot(){if(window._xlC)return;window._xlC=1;cloudInit()}
 function xlToast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);_nT(()=>e.remove(),3200)}
 /* נכנסים ישר לקריירה. לוחצים על הכפתור האמיתי, כדי שהכניסה תירשם ביומן כמו לחיצה רגילה */
@@ -9398,7 +9406,7 @@ function hebQ(root){try{const W=document.createTreeWalker(root||document.body,No
 try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')hebQ(m.target.parentNode||document.body);else m.addedNodes.forEach(x=>{if(x.nodeType===3)hebQ(x.parentNode||document.body);else if(x.nodeType===1)hebQ(x)})}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
 const _drawS=draw;draw=function(){const r=_drawS.apply(this,arguments);try{sndSync();onbShow();sndNotice();verFlush();updStrip();duelQGo()}catch(e){}return r};
 }catch(e){console.error(e)}
-const BUILD='2027-01-02z208';
+const BUILD='2027-01-02z209';
 
 /* z95: מסך פרופיל ראשון לכל משתמש (פעם אחת): שם, קבוצה אהובה, מוזיקה, סיור. עיצוב בלבד, בלי קשר לחוקי המשחק */
 const ONB_POP=['מכבי חיפה','הפועל באר שבע','מכבי תל אביב'];
