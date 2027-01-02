@@ -34,7 +34,7 @@ function validateLog(L){
 
 /* screen actions that only talk to the cloud/UI and never touch the career: they may not exist on the replayed screen */
 /* עולה בכל שינוי בלוגיקת האימות: ריצות במצב review נבדקות מחדש אוטומטית כשהמספר הזה משתנה */
-export const VERIFIER_REV=14;
+export const VERIFIER_REV=15;
 /* r11 (REV 8): גרסה שעלתה באמצע קריירה. בטעינה מחדש ('R') הלקוח רושם את גרסת המשחק שנטענה, והשחזור ממשיך מאותה נקודה עם הגרסה הזאת.
    ללוגים ישנים (בלי גרסה ב-R) מנסים להחליף גרסה ב-R האחרון לפני ההבדל הראשון במצב */
 /* r8 (בלי שינוי ב-REV): תקציבי זמן, כדי שקריירה אחת לא תחסום את התור ושה-workflow לא ייהרג ב-30 דקות. ריצה ב-review מעל STALE_DAYS נסגרת אוטומטית */
@@ -43,7 +43,8 @@ export const DFS_BUDGET_MS=5*60*1000;   /* ניסיונות "שחזור redraw" 
 export const SWEEP_MS=10*60*1000;       /* אחרי כמה זמן בסבב לא מתחילים ריצות חדשות */
 export const STALE_DAYS=3;
 const TOPC_RE=/^(etGo|etPens|etFinish|lvDone|matchDone)\(/;
-const CLOUD_UI=/^(lbTab|hofShare|duelOpen|duelJoin|duelCreate|duelShare|duelLoad|dayOpen|dayStart|lbOpen|lbLoad|lbSaveName|chClose|toTitle|help)\(|^window\._du\./;
+/* r15: כפתורי ההתקנה וההעברה מופיעים רק באייפון או באנדרואיד ולא משנים את המשחק, ולכן מותר שלא יהיו בשחזור */
+const CLOUD_UI=/^(lbTab|hofShare|duelOpen|duelJoin|duelCreate|duelShare|duelLoad|dayOpen|dayStart|lbOpen|lbLoad|lbSaveName|chClose|toTitle|help|xferSend|xferOpen|xferBack|instGo|instDone|instLater)\(|^window\._du\./;
 async function replayMain(){
   const {JSDOM,VirtualConsole}=await import('jsdom');
   const inp=JSON.parse(fs.readFileSync(0,'utf8'));
@@ -76,7 +77,7 @@ async function replayMain(){
   w.eval('trkSel='+(log.tr|0));
   const r={v:log.v,s:seed|0,id:runId,b:1,E:+log.E,n:0,T:0,lt:0,lt0:0,d:log.d,l:[],ch:(kind!=='free'?{k:kind,c:dcode,d:null}:null)};
   const INJL=Array.isArray(inp.inj)?inp.inj:[];
-  let warn='';let k=0,prv=null,dbl=0;
+  let warn='';let k=0,prv=null,dbl=0,late=0;
   for(const en of log.l){
     if(en[0]==='R'){
       const ls={owner_v9:w.localStorage.getItem('owner_v9'),owner_meta1:w.localStorage.getItem('owner_meta1')};
@@ -93,11 +94,15 @@ async function replayMain(){
        בשחזור הרשומה השנייה רק מקדמת את השעון והגרעין, בלי ללחוץ שוב */
     if(prv&&en[0]==='c'&&prv[0]==='c'&&en[2]===prv[2]&&en[1]<=10&&TOPC_RE.test(String(w.__r.d[en[2]]))){try{w.eval('(function(r,dt){const T=r.lt0=(r.lt0||0)+dt;AC.rp=1;try{acBegin(T,r)}finally{AC.ent=0;AC.rp=0}})(__r,'+(+en[1])+')')}catch(_){}k++;prv=null;dbl++;continue}
     prv=en;
+    /* r15: עד b101 לחיצה שנפלה בדיוק כשהמסך התחלף בוצעה אצל השחקן, אבל אחרי שהשעון רץ הכפתור כבר לא קיים בשחזור.
+       אם הכפתור היה על המסך רגע לפני, מבצעים את אותה פעולה. מ־b102 לחיצה כזאת לא נרשמת בכלל */
+    const s0=en[0]==='c'&&en[2]>=0?String(w.__r.d[en[2]]):'',was=!!s0&&!/^start\(/.test(s0)&&!/\b(this|event)\b/.test(s0)&&[...w.document.querySelectorAll('[onclick]')].some(x=>x.getAttribute('onclick')===s0&&!x.disabled);
     try{ok=w.acPlay(w.__r,en)}catch(e){return out({ok:false,err:'replay crashed at action '+k+': '+String(e&&e.message||e).slice(0,100)})}
     k++;
     if(w.__mm&&MMK==null)MMK=k;
     if(w.__mm){const m=w.__mm;if(INJL.length)return out({ok:false,err:'state differed before action '+k,failK:k,mm:1});if(!warn)warn='warning: state differed before action '+k+' ('+String(m.str).slice(0,30)+'): '+m.bad.slice(0,6).join(',');w.__mm=null}
     for(const I of INJL)if(k===I[0]){const T0=w.__r.lt0;w.eval('(function(){const T='+(T0+I[1])+';acPump(T);AC.last=Math.max(AC.last,T);AC.L=T;AC.ent=1;AC.rp=1;try{draw()}finally{AC.ent=0;AC.rp=0}})()')}
+    if(!ok&&was){w.__s0=s0;try{w.eval('AC.ent=1;AC.L=AC.last;AC.rp=1;try{(0,eval)(__s0)}finally{AC.ent=0;AC.rp=0}');ok=true;late++}catch(e){}}
     if(!ok&&CLOUD_UI.test(String(w.__r.d[en[2]]))){ok=true}
     if(!ok)return out({ok:false,err:'action '+k+' does not exist on the replayed screen',failK:k,miss:1});
   }
